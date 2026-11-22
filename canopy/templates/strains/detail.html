@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "_macros.html" import badge, confirm_button %}
+{% from "_macros.html" import badge, confirm_button, csrf %}
 {% block title %}{{ strain.name }}{% endblock %}
 {% block content %}
 <div class="page-head">
@@ -34,6 +34,19 @@
     </div>
   </section>
   <section>
+    <div class="section-head"><h2>Pop seeds</h2></div>
+    <div class="panel">
+      <form method="post" action="{{ url_for('strains.pop_seeds', strain_id=strain.id) }}" class="row">
+        {{ csrf() }}
+        <span class="muted small">Pop</span>
+        {{ pop_form.count(style='width:64px', min=1, max=200) }}
+        <span class="muted small">seeds into</span>
+        {{ pop_form.group_id(style='width:auto') }}
+        {{ pop_form.space_id(style='width:auto') }}
+        {{ pop_form.sown_on(style='width:auto') }}
+        <button class="btn small" type="submit">Pop</button>
+      </form>
+    </div>
     <div class="section-head"><h2>Details</h2></div>
     <div class="panel">
       <dl class="kv">

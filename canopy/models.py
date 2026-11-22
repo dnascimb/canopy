@@ -402,6 +402,35 @@ class Plant(TimestampMixin, db.Model):
             node = node.parent
         return out
 
+    @property
+    def line(self) -> list[Plant]:
+        """Every plant on this one's cutting line: ancestors, then cuttings of cuttings.
+
+        Loop-safe; the plant itself is left out.
+        """
+        out = list(self.ancestry)
+        seen = {self.id, *(p.id for p in out)}
+        todo = list(self.cuttings)
+        while todo:
+            node = todo.pop()
+            if node.id in seen:
+                continue
+            seen.add(node.id)
+            out.append(node)
+            todo.extend(node.cuttings)
+        return out
+
+    @property
+    def kept_in(self) -> str | None:
+        """Where the line lives on if this plant comes down: "veg" when a living relative
+        is vegging, "clone" when one is only on the clone shelf, else None."""
+        statuses = {p.status for p in self.line}
+        if PlantStatus.vegetative in statuses:
+            return "veg"
+        if PlantStatus.clone in statuses:
+            return "clone"
+        return None
+
     # ---- schedule, owned by the plant --------------------------------------
     @property
     def flower_days(self) -> int:

@@ -312,6 +312,12 @@ input:focus, select:focus, textarea:focus { border-color: var(--accent); outline
 .progress { height: 6px; background: var(--surface-2); border-radius: 3px; overflow: hidden; }
 .progress i { display: block; height: 100%; background: var(--green); }
 .flower-card .meta { display: flex; justify-content: space-between; font-size: 0.8rem; color: var(--muted); margin-top: 6px; font-family: var(--mono); }
+.flower-card .kept { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line); font-size: 0.8rem; color: var(--text-soft); }
+.flower-card .kept span { display: inline-flex; align-items: center; gap: 4px; }
+.flower-card .kept svg { width: 14px; height: 14px; flex: none; }
+.flower-card .kept .veg svg { color: var(--green); }
+.flower-card .kept .clone svg { color: var(--blue); }
+.flower-card .kept .none svg { color: var(--red); }
 
 /* ---------- events list ---------- */
 .events { list-style: none; margin: 0; padding: 0; }

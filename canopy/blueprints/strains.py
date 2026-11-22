@@ -1,12 +1,26 @@
 from __future__ import annotations
 
+import re
+
 from flask import Blueprint, Response, abort, flash, redirect, render_template, request, url_for
 from sqlalchemy import func
 
 from ..extensions import db
-from ..forms import StrainForm
-from ..models import Expression, Plant, PlantSize, PlantStatus, SeedType, Strain
-from ..services import inventory, inventory_export
+from ..forms import PopSeedsForm, StrainForm
+from ..models import (
+    Expression,
+    Group,
+    GroupStatus,
+    Plant,
+    PlantSize,
+    PlantStatus,
+    SeedType,
+    Space,
+    SpaceStage,
+    Strain,
+    next_group_color,
+)
+from ..services import inventory, inventory_export, lifecycle, spacing
 from ..services import scheduling as sched
 
 bp = Blueprint("strains", __name__)
@@ -77,11 +91,94 @@ def create():
     return render_template("strains/form.html", form=form, strain=None)
 
 
+NEW_GROUP = -1
+
+
+def _pop_choices(form: PopSeedsForm, strain: Strain) -> list[Space]:
+    spaces = db.session.query(Space).order_by(Space.id).all()
+    form.space_id.choices = [(0, "— by stage (automatic) —")] + [
+        (sp.id, f"{sp.name} · {sp.stage.value}") for sp in spaces
+    ]
+    open_groups = (
+        db.session.query(Group).filter(Group.status != GroupStatus.done).order_by(Group.number)
+    )
+    form.group_id.choices = [
+        (NEW_GROUP, f"New group: {strain.name}"),
+        (0, "— no group —"),
+    ] + [(g.id, g.label) for g in open_groups]
+    return spaces
+
+
 @bp.get("/<int:strain_id>")
 def detail(strain_id: int):
     s = db.session.get(Strain, strain_id) or abort(404)
     plants = sorted(s.plants, key=lambda p: (p.group.number if p.group else 9999, p.label))
-    return render_template("strains/detail.html", strain=s, plants=plants, PlantStatus=PlantStatus)
+    pop_form = PopSeedsForm(sown_on=sched.today(), group_id=NEW_GROUP)
+    spaces = _pop_choices(pop_form, s)
+    if shelf := spacing.default_space(SpaceStage.clone, spaces):
+        pop_form.space_id.data = shelf.id
+    return render_template(
+        "strains/detail.html",
+        strain=s,
+        plants=plants,
+        pop_form=pop_form,
+        PlantStatus=PlantStatus,
+    )
+
+
+@bp.post("/<int:strain_id>/pop")
+def pop_seeds(strain_id: int):
+    """Pop N seeds of one strain: N seedlings, numbered on from the strain's other plants."""
+    s = db.session.get(Strain, strain_id) or abort(404)
+    form = PopSeedsForm()
+    _pop_choices(form, s)
+    if not form.validate_on_submit():
+        flash("Tell me how many seeds and when they were popped (today at the latest).", "error")
+        return redirect(url_for("strains.detail", strain_id=s.id))
+
+    # Continue the strain's own numbering rather than restarting at 1.
+    used = [
+        int(m.group(1))
+        for p in s.plants
+        if (m := re.fullmatch(rf"{re.escape(s.name)} #(\d+)", p.label))
+    ]
+    start = max(used, default=0) + 1
+    space = db.session.get(Space, form.space_id.data) if form.space_id.data else None
+
+    group = None
+    if form.group_id.data == NEW_GROUP:
+        last = db.session.query(db.func.max(Group.number)).scalar() or 0
+        colors = [c for (c,) in db.session.query(Group.color).all()]
+        group = Group(number=last + 1, name=s.name, color=next_group_color(colors))
+        db.session.add(group)
+    elif form.group_id.data:
+        group = db.session.get(Group, form.group_id.data)
+
+    made = []
+    for i in range(form.count.data):
+        seedling = Plant(
+            label=f"{s.name} #{start + i}",
+            strain=s,
+            group=group,
+            status=PlantStatus.seedling,
+            space=space,
+            started_on=form.sown_on.data,
+        )
+        db.session.add(seedling)
+        db.session.flush()
+        lifecycle.born(seedling, on=form.sown_on.data, space=space, note="Popped from seed.")
+        made.append(seedling)
+    db.session.commit()
+
+    into = f" in {group.label}" if group else ""
+    flash(
+        f"Popped {len(made)} seed{'s' if len(made) != 1 else ''}{into}: "
+        f"{made[0].label} to {made[-1].label}.",
+        "success",
+    )
+    if group:
+        return redirect(url_for("groups.detail", group_id=group.id))
+    return redirect(url_for("strains.detail", strain_id=s.id))
 
 
 @bp.route("/<int:strain_id>/edit", methods=["GET", "POST"])

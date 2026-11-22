@@ -182,6 +182,17 @@ class TakeCuttingsForm(FlaskForm):
     taken_on = DateField("Taken on", validators=[DataRequired()])
 
 
+class PopSeedsForm(FlaskForm):
+    """Start a run of seedlings from one strain in a single pass."""
+
+    count = IntegerField(
+        "How many", validators=[DataRequired(), NumberRange(min=1, max=200)], default=1
+    )
+    group_id = SelectField("Group", coerce=int, validators=[Optional()])
+    space_id = SelectField("Into", coerce=int, validators=[Optional()])
+    sown_on = DateField("Popped on", validators=[DataRequired(), not_in_future])
+
+
 class PlantNoteForm(FlaskForm):
     """One dated line, appended to the plant's notes."""
 

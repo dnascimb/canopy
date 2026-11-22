@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "_macros.html" import badge, timeline, csrf %}
+{% from "_macros.html" import badge, timeline, csrf, kept_icon %}
 {% block title %}Dashboard{% endblock %}
 {% block content %}
 <div class="page-head">
@@ -48,6 +48,7 @@
           <div class="strains" title="{{ g.run_summary() }}">{{ g.run_summary() or 'no living plants' }}{% if g.run_note %} <span class="muted">· {{ g.run_note }}</span>{% endif %}</div>
           <div class="progress"><i style="width: {{ (g.progress(ref) * 100)|round }}%; background: {{ g.color }}"></i></div>
           <div class="meta"><span>{{ g.flower_start|d }}</span><span>harvest {{ g.flower_end|d }}</span></div>
+          <div class="kept">{% for p in g.run_plants|sort(attribute='label') %}{% set k = p.kept_in %}<span class="{{ k or 'none' }}" title="{{ 'line kept in veg' if k == 'veg' else 'line kept on the clone shelf' if k == 'clone' else 'no clone or mother in veg' }}">{{ kept_icon(k) }}{{ p.label }}</span>{% endfor %}</div>
         </div>
         {% endfor %}
       </div>

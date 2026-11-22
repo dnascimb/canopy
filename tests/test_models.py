@@ -130,3 +130,34 @@ def test_there_is_no_planned_status(app):
 
     assert "planned" not in {s.value for s in GroupStatus}
     assert Group(number=990).status in (None, GroupStatus.vegetative)
+
+
+def test_kept_in_reads_the_whole_cutting_line(app):
+    strain = db.session.query(Strain).first()
+
+    def plant(label, status, parent=None):
+        p = Plant(label=label, strain=strain, status=status, parent=parent)
+        db.session.add(p)
+        db.session.flush()
+        return p
+
+    # seed plant in flower; its cutting vegged, and a cutting off that is on the shelf
+    seed = plant("Line #1", PlantStatus.flowering)
+    assert seed.kept_in is None
+    c1 = plant("Line #1 c1", PlantStatus.clone, parent=seed)
+    assert seed.kept_in == "clone"
+    c1.status = PlantStatus.vegetative
+    assert seed.kept_in == "veg"
+
+    # repeat the cycle: the cut goes to flower, its own cut carries the line on
+    c1.status = PlantStatus.flowering
+    c2 = plant("Line #1 c1 c1", PlantStatus.clone, parent=c1)
+    assert seed.kept_in == "clone"  # a grandchild counts
+    c2.status = PlantStatus.vegetative
+    assert c1.kept_in == "veg"
+
+    # a mother in veg keeps the line for her flowering cutting; dead relatives do not
+    assert plant("Line #2", PlantStatus.flowering, parent=c2).kept_in == "veg"
+    c2.status = PlantStatus.killed
+    seed.status = PlantStatus.harvested
+    assert c1.kept_in is None

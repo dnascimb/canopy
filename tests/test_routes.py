@@ -975,3 +975,81 @@ def test_inventory_export_zips_json_and_markdown_of_every_strain(client):
     assert {s["name"] for s in data["strains"]} == names, "the whole inventory, not the filter"
     md = z.read("canopy-inventory-2026-09-07.md").decode()
     assert all(f"### {n}" in md for n in names)
+
+
+def _fresh_strain() -> Strain:
+    strain = Strain(name="Pack Test", flower_days=63)
+    db.session.add(strain)
+    db.session.commit()
+    return strain
+
+
+def test_pop_a_pack_of_seeds_into_a_new_group(client):
+    strain = _fresh_strain()
+    shelf = db.session.query(Space).filter_by(name="Clone Shelf").one()
+    assert "Pop seeds" in client.get(f"/strains/{strain.id}").data.decode()
+    r = client.post(
+        f"/strains/{strain.id}/pop",
+        data={"count": 22, "group_id": -1, "space_id": shelf.id, "sown_on": "2026-09-07"},
+        follow_redirects=True,
+    )
+    assert r.status_code == 200
+    group = db.session.query(Group).filter_by(name="Pack Test").one()
+    assert group.number == db.session.query(db.func.max(Group.number)).scalar()
+    made = sorted(group.plants, key=lambda p: p.id)
+    assert [p.label for p in made] == [f"Pack Test #{n}" for n in range(1, 23)]
+    assert all(p.strain_id == strain.id and p.space_id == shelf.id for p in made)
+    assert all(p.status == PlantStatus.seedling for p in made)
+    assert all(p.started_on == date(2026, 9, 7) for p in made)
+    assert all([e.to_status for e in p.events] == [PlantStatus.seedling] for p in made)
+    assert group.flower_start is None  # popping seeds is not a flip
+
+    # a second pack into the same group carries the numbering on
+    client.post(
+        f"/strains/{strain.id}/pop",
+        data={"count": 2, "group_id": group.id, "space_id": 0, "sown_on": "2026-09-07"},
+    )
+    assert [p.label for p in sorted(group.plants, key=lambda p: p.id)][-2:] == [
+        "Pack Test #23",
+        "Pack Test #24",
+    ]
+
+
+def test_pop_seeds_without_a_group(client):
+    strain = _fresh_strain()
+    groups_before = db.session.query(Group).count()
+    client.post(
+        f"/strains/{strain.id}/pop",
+        data={"count": 3, "group_id": 0, "space_id": 0, "sown_on": "2026-09-07"},
+    )
+    assert db.session.query(Group).count() == groups_before
+    assert len(strain.plants) == 3
+    assert all(p.group is None for p in strain.plants)
+
+
+def test_cannot_pop_seeds_in_the_future(client):
+    strain = _fresh_strain()
+    r = client.post(
+        f"/strains/{strain.id}/pop",
+        data={"count": 3, "group_id": -1, "space_id": 0, "sown_on": "2026-09-08"},
+        follow_redirects=True,
+    )
+    assert b"today at the latest" in r.data
+    assert strain.plants == []
+
+
+def test_flower_cards_show_where_each_line_is_kept(client):
+    flowering = db.session.query(Plant).filter_by(status=PlantStatus.flowering).first()
+    page = client.get("/").data.decode()
+    assert 'class="kept"' in page
+    assert "no clone or mother in veg" in page or "line kept" in page
+    db.session.add(
+        Plant(
+            label=f"{flowering.label} c9",
+            strain=flowering.strain,
+            status=PlantStatus.vegetative,
+            parent=flowering,
+        )
+    )
+    db.session.commit()
+    assert "line kept in veg" in client.get("/").data.decode()

@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- **Pop seeds.** A form on each strain page starts any number of seedlings in one go,
+  labelled `<Strain> #n` and numbered on from the strain's other plants. They go into a
+  new group named after the strain (or an existing group, or none), on the Clone Shelf by
+  default. The date can't be in the future.
+- **Flower cards show where each plant's line is kept.** Each plant in a run gets an icon:
+  a green sprout when a cutting or mother is in veg, blue scissors when the only one is on
+  the clone shelf, a red flower when the plant is only in flower. `Plant.kept_in` walks the
+  whole cutting line, so a grandchild or a mother in veg counts.
+
 - **History page.** Every plant on record — 244 today — on one chart, a row each, split
   into its clone, seedling, veg and flower stretches like the plant page's life strip,
   ending in a grey (harvested) or red (killed) mark. No row limit. The chart scrolls both
