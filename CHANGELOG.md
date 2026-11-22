@@ -10,6 +10,9 @@
   a green sprout when a cutting or mother is in veg, blue scissors when the only one is on
   the clone shelf, a red flower when the plant is only in flower. `Plant.kept_in` walks the
   whole cutting line, so a grandchild or a mother in veg counts.
+- **Veg Tent and Clone Shelf cards show the rest of each plant's line.** Each plant in the
+  space gets an icon per stage its living relatives are in (a red flower: its mother is
+  flowering), and none when it has no living relatives.
 
 - **History page.** Every plant on record — 244 today — on one chart, a row each, split
   into its clone, seedling, veg and flower stretches like the plant page's life strip,

@@ -3,6 +3,7 @@ from datetime import date, timedelta
 
 from canopy.extensions import db
 from canopy.models import Group, JournalEntry, Plant, PlantStatus, Space, Strain
+from canopy.services import lifecycle
 
 
 def test_pages_render(client):
@@ -1053,3 +1054,22 @@ def test_flower_cards_show_where_each_line_is_kept(client):
     )
     db.session.commit()
     assert "line kept in veg" in client.get("/").data.decode()
+
+
+def test_veg_cards_show_where_the_rest_of_the_line_is(client):
+    tent = db.session.query(Space).filter_by(name="Veg Tent").one()
+    mother = db.session.query(Plant).filter_by(status=PlantStatus.flowering).first()
+    cut = Plant(
+        label="Line test c1",
+        strain=mother.strain,
+        status=PlantStatus.vegetative,
+        parent=mother,
+        space=tent,
+    )
+    db.session.add(cut)
+    db.session.flush()
+    lifecycle.born(cut, on=date(2026, 9, 1), space=tent)
+    db.session.commit()
+    page = client.get("/").data.decode()
+    card = page[page.index("Line test c1</a>") :]
+    assert 'title="rest of the line: flower' in card[: card.index("</div>\n        </div>")]

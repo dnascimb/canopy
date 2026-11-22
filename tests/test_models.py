@@ -161,3 +161,4 @@ def test_kept_in_reads_the_whole_cutting_line(app):
     c2.status = PlantStatus.killed
     seed.status = PlantStatus.harvested
     assert c1.kept_in is None
+    assert c1.line_stages == ["flower"]  # Line #2, the cutting off its dead cutting

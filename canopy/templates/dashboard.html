@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "_macros.html" import badge, timeline, csrf, kept_icon %}
+{% from "_macros.html" import badge, timeline, csrf, stage_icon, line_title %}
 {% block title %}Dashboard{% endblock %}
 {% block content %}
 <div class="page-head">
@@ -25,12 +25,12 @@
     <div class="tl-views" data-tabs>
       <span role="tablist" class="tl-views">
         <button class="tl-view on" type="button" role="tab" aria-selected="true" data-tab="flower">Flowering</button>
-        {% for s, _ in stay_tabs %}<button class="tl-view" type="button" role="tab" aria-selected="false" data-tab="space-{{ s.id }}">{{ s.name }}</button>{% endfor %}
+        {% for s, _, _ in stay_tabs %}<button class="tl-view" type="button" role="tab" aria-selected="false" data-tab="space-{{ s.id }}">{{ s.name }}</button>{% endfor %}
       </span>
       <button class="tl-view" type="button" aria-pressed="false" data-full style="margin-left:auto">Full cycle</button>
     </div>
     <div data-tab-panel="flower">{{ timeline(rows, ref, toggle=False) }}</div>
-    {% for s, stay_rows in stay_tabs %}
+    {% for s, stay_rows, _ in stay_tabs %}
     <div data-tab-panel="space-{{ s.id }}" hidden>{{ timeline(stay_rows, ref, window='time in ' ~ s.name ~ ', to today while still there', toggle=False) }}</div>
     {% endfor %}
   </div>
@@ -48,7 +48,7 @@
           <div class="strains" title="{{ g.run_summary() }}">{{ g.run_summary() or 'no living plants' }}{% if g.run_note %} <span class="muted">· {{ g.run_note }}</span>{% endif %}</div>
           <div class="progress"><i style="width: {{ (g.progress(ref) * 100)|round }}%; background: {{ g.color }}"></i></div>
           <div class="meta"><span>{{ g.flower_start|d }}</span><span>harvest {{ g.flower_end|d }}</span></div>
-          <div class="kept">{% for p in g.run_plants|sort(attribute='label') %}{% set k = p.kept_in %}<span class="{{ k or 'none' }}" title="{{ 'line kept in veg' if k == 'veg' else 'line kept on the clone shelf' if k == 'clone' else 'no clone or mother in veg' }}">{{ kept_icon(k) }}{{ p.label }}</span>{% endfor %}</div>
+          <div class="kept">{% for p in g.run_plants|sort(attribute='label') %}{% set k = p.kept_in %}<span class="{{ k or 'none' }}" title="{{ 'line kept in veg' if k == 'veg' else 'line kept on the clone shelf' if k == 'clone' else 'no clone or mother in veg' }}"><i class="{{ k or 'flower' }}">{{ stage_icon(k or 'flower') }}</i>{{ p.label }}</span>{% endfor %}</div>
         </div>
         {% endfor %}
       </div>
@@ -56,7 +56,7 @@
       <div class="panel empty">Nothing is flowering today.</div>
       {% endif %}
     </section>
-    {% for s, stay_rows in stay_tabs %}
+    {% for s, stay_rows, here_plants in stay_tabs %}
     {% set here = stay_rows|selectattr('open')|sort(attribute='start')|list %}
     <section data-tab-panel="space-{{ s.id }}" hidden>
       <div class="section-head"><h2>In {{ s.name }} now</h2><span class="hint">longest there first</span></div>
@@ -67,6 +67,7 @@
           <div class="title"><a href="{{ r.href }}">{{ r.label }}</a><span class="mono small muted">{{ r.days }} {{ 'day' if r.days == 1 else 'days' }}</span></div>
           <div class="strains" title="{{ r.strains|join(', ') }}">{{ r.strains|join(', ') or 'no living plants' }}</div>
           <div class="meta"><span>in since {{ r.start|todate|d }}</span><span>{{ r.plant_count }} {{ 'plant' if r.plant_count == 1 else 'plants' }}</span></div>
+          <div class="kept">{% for p in here_plants.get(r.href, [])|sort(attribute='label') %}<span title="{{ line_title(p.line_stages) }}">{% for st in p.line_stages %}<i class="{{ st }}">{{ stage_icon(st) }}</i>{% endfor %}{{ p.label }}</span>{% endfor %}</div>
         </div>
         {% endfor %}
       </div>

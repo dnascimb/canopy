@@ -359,6 +359,20 @@ def space_rows(plants: Iterable[Plant], space: Space, *, ref: date | None = None
     return rows
 
 
+def plants_here(plants: Iterable[Plant], space: Space) -> dict[str, list[Plant]]:
+    """The plants still in *space*, keyed by the href of the space_rows() row they sit in."""
+    out: dict[str, list[Plant]] = {}
+    for p in plants:
+        if not p.is_alive:
+            continue
+        stay = space_stay(p, space.id)
+        if stay is None or stay[1] is not None:
+            continue
+        unit = p.group if p.group_id else LonePlant(p)
+        out.setdefault(unit.href, []).append(p)
+    return out
+
+
 def recent_rows(rows: list[dict], *, ref: date | None = None, limit: int = 33) -> list[dict]:
     """The last year of rows, and at most the `limit` latest of those. Rows come oldest
     first, as timeline_rows() and space_rows() return them.

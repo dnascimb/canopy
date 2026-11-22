@@ -42,6 +42,22 @@ Screenshots use the demo season (`flask --app wsgi seed-demo`) with today pinned
    a progress bar and the harvest date. The cards follow the tab: on Veg Tent or Clone
    Shelf they become **In Veg Tent now** / **In Clone Shelf now**, one card per bar still
    open on that chart, with days there, date in and plant count.
+
+   Under each card, every plant in it is listed with icons for where the rest of its
+   cutting line is alive — mother, cuttings, cuttings of cuttings:
+
+   | Icon | Stage |
+   |---|---|
+   | Green sprout | in veg |
+   | Blue scissors | on the clone shelf |
+   | Red flower | in flower |
+
+   A flower card shows one icon per plant: the sprout when a relative is vegging, else the
+   scissors when one is on the clone shelf, else a red flower — the plant is only in
+   flower, and nothing of it is kept. On a veg or clone card a plant shows an icon for
+   each stage its relatives are in (a red flower: its mother is flowering), and none when
+   it has no living relatives. Hover a name to have it spelt out. Harvested and killed
+   plants do not count.
 4. **Spaces.** Every space with how many of its plants it is holding. Links to the Spaces
    page.
 5. **Next 30 days.** Milestones from today on: green dot = a flip recorded today, amber dot = harvest.
@@ -202,6 +218,12 @@ plant's notes as a paragraph of its own.
    flower days, lineage, plants grown and notes).
 
 ![Strain detail](screenshots/strain_detail.png)
+
+**Pop seeds**, on a strain page, starts a pack in one go: how many, which group (a new
+one named after the strain by default, an existing one, or none), where (the Clone Shelf
+by default) and the date (today at the latest). The seedlings are labelled
+`<Strain> #1`, `#2`, … continuing from the strain's highest number. Seed counts are left
+alone.
 
 A strain page lists every plant grown from it with group, status, flip and harvest dates —
 a quick way to see how a cultivar has performed across runs. A strain with plants can't be

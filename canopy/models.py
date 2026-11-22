@@ -421,15 +421,22 @@ class Plant(TimestampMixin, db.Model):
         return out
 
     @property
+    def line_stages(self) -> list[str]:
+        """Where the rest of this plant's cutting line is alive: "flower", "veg", "clone"."""
+        statuses = {p.status for p in self.line}
+        stages = {
+            "flower": PlantStatus.flowering,
+            "veg": PlantStatus.vegetative,
+            "clone": PlantStatus.clone,
+        }
+        return [name for name, status in stages.items() if status in statuses]
+
+    @property
     def kept_in(self) -> str | None:
         """Where the line lives on if this plant comes down: "veg" when a living relative
         is vegging, "clone" when one is only on the clone shelf, else None."""
-        statuses = {p.status for p in self.line}
-        if PlantStatus.vegetative in statuses:
-            return "veg"
-        if PlantStatus.clone in statuses:
-            return "clone"
-        return None
+        stages = self.line_stages
+        return next((s for s in ("veg", "clone") if s in stages), None)
 
     # ---- schedule, owned by the plant --------------------------------------
     @property

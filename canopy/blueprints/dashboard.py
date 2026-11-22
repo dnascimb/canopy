@@ -21,7 +21,11 @@ def index():
     rows = sched.recent_rows(sched.timeline_rows(units, ref=ref, include_unflipped=True), ref=ref)
     # Tabs beside the flowering timeline: time spent on the clone shelf and in the veg tent.
     stay_tabs = [
-        (s, sched.recent_rows(sched.space_rows(plants, s, ref=ref), ref=ref))
+        (
+            s,
+            sched.recent_rows(sched.space_rows(plants, s, ref=ref), ref=ref),
+            sched.plants_here(plants, s),
+        )
         for stage in (SpaceStage.vegetative, SpaceStage.clone)
         for s in sorted(spaces, key=lambda s: s.id)
         if s.stage == stage
