@@ -11,11 +11,14 @@ a new state without leaving a trace.
 
 from __future__ import annotations
 
+from collections import Counter
 from collections.abc import Iterable
 from datetime import date
 
+from sqlalchemy import event, inspect
+
 from ..extensions import db
-from ..models import Plant, PlantEvent, PlantStatus, Space
+from ..models import GroupStatus, Plant, PlantEvent, PlantStatus, Space, SpaceStage
 
 
 def record(
@@ -169,18 +172,83 @@ def stage_spans(plant: Plant, *, ref: date | None = None) -> list[dict]:
     return spans
 
 
-def settle_group(group) -> bool:
-    """Move a group to *drying* once nothing in it is still in flower.
+def group_status(group):
+    """What a group's plants say it is.
 
-    Cutting the last flowering plant is what ends a group's run, whether that happened
-    through a harvest record or by setting one plant's status by hand. Returns True if
-    the group's status actually changed.
+    Flowering while any living plant is in flower. Once a plant has been harvested and
+    nothing is left in flower it is drying, or done if the grower already said so. Otherwise
+    vegetative while anything is alive in it. A group with nothing alive and nothing
+    harvested (every plant culled, or no plants yet) keeps whatever it was set to.
     """
-    from ..models import GroupStatus, PlantStatus
+    statuses = {p.status for p in group.plants}
+    if PlantStatus.flowering in statuses:
+        return GroupStatus.flowering
+    if PlantStatus.harvested in statuses:
+        return group.status if group.status == GroupStatus.done else GroupStatus.drying
+    if statuses & {PlantStatus.clone, PlantStatus.vegetative}:
+        return GroupStatus.vegetative
+    return group.status
 
-    if group is None or group.status in (GroupStatus.drying, GroupStatus.done):
-        return False
-    if any(p.status == PlantStatus.flowering for p in group.living_plants):
-        return False
-    group.status = GroupStatus.drying
-    return True
+
+def sync_group(group):
+    """Bring a group's status, and its flowering space, in line with its plants.
+
+    The plants are the record; a group is a container, so when the two disagree the group
+    is what changes. While it is flowering, its space is the flowering room its plants are
+    in. Returns the new status if it changed, else None.
+    """
+    if group is None:
+        return None
+    if group.status == GroupStatus.flowering or group_status(group) == GroupStatus.flowering:
+        rooms = Counter(
+            p.space
+            for p in group.plants
+            if p.status == PlantStatus.flowering
+            and p.space is not None
+            and p.space.stage == SpaceStage.flowering
+        )
+        if rooms and group.space not in rooms:
+            group.space = rooms.most_common(1)[0][0]
+    status = group_status(group)
+    if status == group.status:
+        return None
+    group.status = status
+    return status
+
+
+def watch() -> None:
+    """Keep every group in line with its plants on each flush, whatever changed them.
+
+    Registered ahead of the change log's hook, so a status this sets is logged with the
+    plant change that caused it.
+    """
+    if not event.contains(db.session, "before_flush", _sync_on_flush):
+        event.listen(db.session, "before_flush", _sync_on_flush)
+
+
+def _sync_on_flush(session, _ctx, _instances) -> None:
+    from ..models import Group
+
+    touched = set()
+    for obj in (*session.new, *session.dirty):
+        if isinstance(obj, Plant):
+            touched.add(obj.group)
+            # A plant moved out of a group leaves the old one to settle too.
+            old = inspect(obj).attrs.group.history.deleted
+            touched.update(old or ())
+        elif isinstance(obj, PlantEvent) and obj.plant is not None:
+            touched.add(obj.plant.group)
+        elif isinstance(obj, Group):
+            touched.add(obj)
+    for group in touched:
+        if group is not None and group not in session.deleted:
+            sync_group(group)
+
+
+def settle_group(group) -> bool:
+    """Bring the group in line with its plants; True if that left it drying.
+
+    What the harvest and plant-status routes call so they can say so in their message. The
+    flush hook would make the same change anyway.
+    """
+    return sync_group(group) == GroupStatus.drying

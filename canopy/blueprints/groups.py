@@ -23,10 +23,13 @@ from ..services import scheduling as sched
 bp = Blueprint("groups", __name__)
 
 
-def _space_choices(form: GroupForm) -> None:
-    form.space_id.choices = [(0, "— unassigned —")] + [
-        (s.id, s.name) for s in db.session.query(Space).order_by(Space.name)
+def _space_choices(form: GroupForm) -> list[int]:
+    """Only rooms that can flower: the group's space is where its plants flip into."""
+    rooms = [
+        s for s in db.session.query(Space).order_by(Space.name) if s.can_host(SpaceStage.flowering)
     ]
+    form.space_id.choices = [(0, "— unassigned —")] + [(s.id, s.name) for s in rooms]
+    return [s.id for s in rooms]
 
 
 @bp.get("/")
@@ -82,12 +85,12 @@ def _colors_in_use() -> list[str]:
 @bp.route("/new", methods=["GET", "POST"])
 def create():
     form = GroupForm()
-    _space_choices(form)
+    rooms = _space_choices(form)
     if request.method == "GET":
         last = db.session.query(db.func.max(Group.number)).scalar() or 0
         form.number.data = last + 1
         form.color.data = next_group_color(_colors_in_use())
-        if sid := request.args.get("space", type=int):
+        if (sid := request.args.get("space", type=int)) in rooms:
             form.space_id.data = sid
     if form.validate_on_submit():
         if db.session.query(Group).filter_by(number=form.number.data).first():
@@ -157,9 +160,9 @@ def move(group_id: int):
 def edit(group_id: int):
     g = db.session.get(Group, group_id) or abort(404)
     form = GroupForm(obj=g)
-    _space_choices(form)
+    rooms = _space_choices(form)
     if request.method == "GET":
-        form.space_id.data = g.space_id or 0
+        form.space_id.data = g.space_id if g.space_id in rooms else 0
         form.status.data = g.status.value
         form.flower_start.data = g.flower_start
         form.flower_days.data = g.flower_days

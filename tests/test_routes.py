@@ -148,12 +148,13 @@ def test_dashboard_hides_secondary_sections_on_a_phone(client):
 
 
 def test_create_group_and_plant(client):
+    room = db.session.query(Space).filter_by(name="Flower Room").one()
     r = client.post(
         "/groups/new",
         data={
             "number": 20,
             "name": "",
-            "space_id": 1,
+            "space_id": room.id,
             "flower_start": "2026-09-01",
             "flower_days": 63,
             "status": "vegetative",

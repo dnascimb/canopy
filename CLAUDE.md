@@ -41,7 +41,7 @@ rendered client-side by `static/js/timeline.js` from JSON that the templates inl
 * **The app does what the grower wants; it does not tell the grower what it wants.** No
   "the calendar says…" or "this should be…" nags asking the grower to correct a status.
   When a plant's action implies a change elsewhere, make the change (as
-  `lifecycle.settle_group()` moves a group to drying when its last plant comes down).
+  `lifecycle.sync_group()` moves a group to drying when its last plant comes down).
 * **Canopy records; it does not schedule.** It keeps track of what the grower did, when
   they did it. It never proposes flip dates, finds openings or slots, or recommends a
   schedule — that engine (`openings()`, `suggest_start()`, "Waiting for a slot", the
@@ -77,9 +77,17 @@ rendered client-side by `static/js/timeline.js` from JSON that the templates inl
   timeline or in events.
 * **Drying and harvested are the same state.** `drying` is the *group's* word for it and
   `harvested` is the *plant's*; there is deliberately no `PlantStatus.drying`, because two
-  buttons for one state is a bug. `lifecycle.settle_group()` is the single rule that moves
-  a group to drying once nothing in it is still flowering — used by the harvest cascade and
-  by a single plant's status change alike.
+  buttons for one state is a bug.
+* **A group's status is read off its plants.** `lifecycle.group_status()` is the single
+  rule: flowering while any living plant flowers; drying once one is harvested and nothing
+  flowers (done if the grower said so); vegetative while anything is alive; otherwise left
+  as set. `lifecycle.watch()` runs `sync_group()` on every flush that touches a plant,
+  event or group — registered before the change log, so it is logged — and also points a
+  flowering group's space at the room its plants flower in. Never set `Group.status` and
+  expect it to stick against the plants. (Group 29 sat at "drying" with a plant in flower
+  for six weeks because the old rule only asked "is anything still flowering?".)
+* **A group's space is a flowering room.** The group form offers only spaces that can host
+  flowering; the plants carry their own veg and clone locations.
 * **There is no seedling status.** A plant up from seed is `vegetative` from the day it is
   popped (retired 2026-11-29 at the grower's request); a backup carrying "seedling"
   restores as vegetative. Do not add it back.

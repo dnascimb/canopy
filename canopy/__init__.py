@@ -60,8 +60,10 @@ def create_app(config_object: type[Config] | None = None) -> Flask:
 
     _register_template_helpers(app)
 
-    from .services import activity
+    from .services import activity, lifecycle
 
+    # Groups settle before the change log reads the flush, so their moves get logged.
+    lifecycle.watch()
     activity.watch()
 
     @app.errorhandler(404)

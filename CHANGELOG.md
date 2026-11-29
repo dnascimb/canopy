@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+- **A group's status follows its plants.** Group 29 read "drying" in the Veg Tent with a
+  plant in flower in the Flower Room. On 2026-10-13 its six seedlings were set to veg one
+  by one, and each change "settled" the group: the rule only asked whether anything was
+  still flowering, so a group that had never flowered counted as finished. Nothing put it
+  back when its plants flipped on Oct 26, since a plant moving into flower never told its
+  group. Now one rule (`lifecycle.group_status`) reads the status off the plants, and a
+  flush hook applies it whatever changed them: screens, API, scripts. A flowering group's
+  space follows its plants into the room they flower in, and the group form offers only
+  rooms that can flower. Fixed on file: groups 24, 29 and 30 now flowering, 38 vegetative,
+  and the Veg Tent cleared as the space of 23, 31 and 36.
+
 - **No more seedling status.** A plant up from seed is vegetative from the day it is
   popped. Every seedling on file became vegetative, in its status and its event log; a
   seedling -> vegetative step in the same place was dropped, one that moved spaces stays

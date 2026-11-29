@@ -19,7 +19,7 @@ Screenshots use the demo season (`flask --app wsgi seed-demo`) with today pinned
 | **Space** | A shelf, tent or room with a **stage** (clone, vegetative, flowering), any extra stages it doubles up for, and the number of plants it holds. |
 | **Location** | Where a plant is right now. Set it explicitly, or Canopy infers it: clones on the clone-stage space, veg plants in the veg-stage space, flowering plants in their group's space. |
 | **Container** | Per plant: 16oz, 32oz, 1gal, 2gal or 3gal. Recorded as a fact — Canopy does not compute floor area from it. |
-| **Status** | Group: vegetative → flowering → drying → done (a new group starts as vegetative). Plant: clone, vegetative, flowering, harvested, killed. A plant up from seed is vegetative from the day it is popped; there is no seedling status. |
+| **Status** | Group: vegetative → flowering → drying → done, read off its plants: flowering while any plant is in flower, drying once one is harvested and none is, vegetative otherwise. Only *done* is yours to set. Plant: clone, vegetative, flowering, harvested, killed. A plant up from seed is vegetative from the day it is popped; there is no seedling status. |
 | **Task** | A checkbox in the quick log: watered, fed, pest/mold treatment, defoliated, trained, transplanted, flushed, took clones, cleaned. |
 
 ## Dashboard
