@@ -7,8 +7,10 @@ from canopy.services.seed import seed_demo
 
 
 @pytest.fixture()
-def app():
+def app(tmp_path):
     app = create_app(TestConfig)
+    # Photo uploads go under the instance folder; keep them out of the real one.
+    app.instance_path = str(tmp_path)
     with app.app_context():
         db.drop_all()
         db.create_all()
