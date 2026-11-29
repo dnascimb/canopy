@@ -10,7 +10,7 @@
  *        not flipped yet. Space rows (the dashboard's Veg and Clone tabs) also carry
  *        `post_end`: the plants' lives after they left, drawn behind the bar.
  * Rows with `segments` (the History page) are drawn as one section per stage instead:
- * clone, seedling, vegetative, flowering, coloured as on the plant page's life strip.
+ * clone, vegetative, flowering, coloured as on the plant page's life strip.
  * `day_px` sets a minimum width per day, for a chart long enough to scroll sideways; it
  * opens scrolled to today.
  * The toggle is always there, and it is one setting for every chart on the page. A page

@@ -159,7 +159,7 @@ table.sortable thead th[aria-sort="descending"]::after { content: " \2193"; }
 
 /* ---------- badges ---------- */
 .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.78rem; font-weight: 500; line-height: 1.5; white-space: nowrap; }
-.badge.neutral, .badge.seedling { background: var(--surface-2); color: var(--text-soft); border: 1px solid var(--line-strong); }
+.badge.neutral { background: var(--surface-2); color: var(--text-soft); border: 1px solid var(--line-strong); }
 .badge.vegetative { background: var(--blue-soft); color: var(--blue); }
 .badge.flowering { background: var(--green-soft); color: var(--green); }
 .badge.drying, .badge.harvested { background: var(--amber-soft); color: var(--accent); }
@@ -187,7 +187,6 @@ table.sortable thead th[aria-sort="descending"]::after { content: " \2193"; }
   font-size: .72rem; font-family: var(--mono); color: var(--accent-ink); white-space: nowrap; }
 .lifestrip .seg span { padding: 0 6px; }
 .lifestrip .seg.clone { background: var(--blue); }
-.lifestrip .seg.seedling { background: var(--green-soft); color: var(--green); }
 .lifestrip .seg.vegetative { background: var(--green); }
 .lifestrip .seg.flowering { background: var(--accent); }
 .lifestrip .seg.harvested { background: var(--text-soft); }
@@ -283,7 +282,6 @@ input:focus, select:focus, textarea:focus { border-color: var(--accent); outline
 
 .tl-seg { border-radius: 0; gap: 0; padding: 0 4px; }
 .tl-seg.clone { background: var(--blue); }
-.tl-seg.seedling { background: var(--green-soft); color: var(--green); }
 .tl-seg.vegetative { background: var(--green); }
 .tl-seg.flowering { background: var(--accent); }
 .tl-seg.unrecorded { background: var(--line); color: var(--muted); }

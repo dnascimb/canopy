@@ -80,6 +80,9 @@ rendered client-side by `static/js/timeline.js` from JSON that the templates inl
   buttons for one state is a bug. `lifecycle.settle_group()` is the single rule that moves
   a group to drying once nothing in it is still flowering — used by the harvest cascade and
   by a single plant's status change alike.
+* **There is no seedling status.** A plant up from seed is `vegetative` from the day it is
+  popped (retired 2026-11-29 at the grower's request); a backup carrying "seedling"
+  restores as vegetative. Do not add it back.
 * Killed plants stay in the database with `status=killed`, `ended_on`, `end_reason`; they
   are excluded from `living_plants`, capacity counts and strain summaries, and shown
   struck-through in the Markdown export.
@@ -202,6 +205,10 @@ gitignored and lives only on his machine.
 
 * **Back up before every edit:** `.venv/bin/flask --app wsgi export-json >
   ../canopy-backup-<date>.json` (backups sit beside the repo in `~/workspace/canopy_app/`).
+* **A script that calls `create_app()` is on the real garden.** It takes a config *class*;
+  a dict of overrides is silently ignored and the app opens `instance/canopy.db`. Try
+  anything that writes (restore, seed, deletes) in pytest with the `tests/conftest.py`
+  fixtures, never in a scratch script.
 * **Edit through the ORM** in a throwaway script run with `PYTHONPATH=$PWD`, never raw SQL
   for anything with cascades. Status changes go through `services/lifecycle.py`.
 * **Address plants by `id`, never by label** — labels repeat by design. Living means

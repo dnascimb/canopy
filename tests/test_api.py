@@ -74,3 +74,39 @@ def test_restoring_an_old_backup_maps_planned_to_vegetative(client):
         g["status"] = "planned"
     transfer.load(payload, replace=True)
     assert {g.status.value for g in db.session.query(Group)} == {"vegetative"}
+
+
+def test_restoring_an_old_backup_maps_seedling_to_vegetative(client):
+    from canopy.models import Plant, PlantStatus
+    from canopy.services import transfer
+
+    payload = transfer.dump()
+    p = payload["plants"][0]
+    p["status"] = "seedling"
+    p["label"] = "Old seedling"  # labels repeat; this one must not
+    space = next(sp["id"] for sp in payload["spaces"] if sp["name"] == "Veg Tent")
+    pid = p["id"]
+    payload["plant_events"] = [e for e in payload["plant_events"] if e["plant_id"] != pid] + [
+        # started as a seedling, then "grew into veg" without moving: one stretch of veg
+        {
+            "plant_id": pid,
+            "on": "2026-08-01",
+            "from_status": None,
+            "to_status": "seedling",
+            "space_id": space,
+            "note": None,
+        },
+        {
+            "plant_id": pid,
+            "on": "2026-08-10",
+            "from_status": "seedling",
+            "to_status": "vegetative",
+            "space_id": space,
+            "note": None,
+        },
+    ]
+    transfer.load(payload, replace=True)
+    db.session.expire_all()  # the restored plant reuses an id the session already knows
+    plant = db.session.query(Plant).filter_by(label="Old seedling").one()
+    assert plant.status == PlantStatus.vegetative
+    assert [(e.from_status, e.to_status) for e in plant.events] == [(None, PlantStatus.vegetative)]

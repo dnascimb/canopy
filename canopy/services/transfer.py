@@ -29,6 +29,11 @@ def _d(v: date | None) -> str | None:
     return v.isoformat() if v else None
 
 
+def _plant_status(value: str) -> PlantStatus:
+    """A plant status from a backup. "seedling" was retired 2026-11-29: it is vegetative."""
+    return PlantStatus("vegetative" if value == "seedling" else value)
+
+
 def _pd(v: str | None) -> date | None:
     return date.fromisoformat(v) if v else None
 
@@ -163,7 +168,9 @@ def _load(payload: dict, *, replace: bool) -> dict[str, int]:
     if payload.get("schema") != SCHEMA_VERSION:
         raise ValueError(f"Unsupported schema version: {payload.get('schema')!r}")
     if replace:
-        for model in (Change, JournalEntry, Harvest, Plant, Group, Strain, Space):
+        # Plant events by name: SQLite does not enforce the cascade, and orphaned events
+        # would latch onto whichever restored plants reuse their ids.
+        for model in (Change, JournalEntry, Harvest, PlantEvent, Plant, Group, Strain, Space):
             db.session.query(model).delete()
         db.session.flush()
 
@@ -221,7 +228,7 @@ def _load(payload: dict, *, replace: bool) -> dict[str, int]:
             strain_id=strain_ids[p["strain_id"]],
             group_id=group_ids.get(p.get("group_id")),
             space_id=space_ids.get(p.get("space_id")),
-            status=PlantStatus(p.get("status", "vegetative")),
+            status=_plant_status(p.get("status", "vegetative")),
             started_on=_pd(p.get("started_on")),
             ended_on=_pd(p.get("ended_on")),
             end_reason=p.get("end_reason"),
@@ -240,17 +247,26 @@ def _load(payload: dict, *, replace: bool) -> dict[str, int]:
     # The schedule lives on plant events. Newer backups carry them; older ones only have
     # the group's flip date, so rebuild one event per plant from that.
     if "plant_events" in payload:
-        for e in payload["plant_events"]:
-            db.session.add(
-                PlantEvent(
-                    plant_id=plant_ids[e["plant_id"]],
-                    on=_pd(e["on"]),
-                    from_status=PlantStatus(e["from_status"]) if e.get("from_status") else None,
-                    to_status=PlantStatus(e["to_status"]),
-                    space_id=space_ids.get(e.get("space_id")),
-                    note=e.get("note"),
-                )
+        where: dict[int, int | None] = {}  # each plant's space as of its last event
+        # Dumped in id order; a stable sort by date keeps that order within a day.
+        for e in sorted(payload["plant_events"], key=lambda e: e["on"]):
+            event = PlantEvent(
+                plant_id=plant_ids[e["plant_id"]],
+                on=_pd(e["on"]),
+                from_status=_plant_status(e["from_status"]) if e.get("from_status") else None,
+                to_status=_plant_status(e["to_status"]),
+                space_id=space_ids.get(e.get("space_id")),
+                note=e.get("note"),
             )
+            # Seedling -> vegetative in one place reads veg -> veg: nothing happened.
+            if (
+                e.get("from_status") == "seedling"
+                and event.to_status == event.from_status
+                and where.get(event.plant_id, -1) == event.space_id
+            ):
+                continue
+            where[event.plant_id] = event.space_id
+            db.session.add(event)
     else:
         starts = {g["id"]: g.get("flower_start") for g in payload.get("groups", [])}
         days = {g["id"]: g.get("flower_days", 70) for g in payload.get("groups", [])}

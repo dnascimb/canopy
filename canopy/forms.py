@@ -96,7 +96,7 @@ class PlantForm(FlaskForm):
     space_id = SelectField("Location", coerce=int, validators=[Optional()])
     # Most plants are added the day they start: from seed, or as a cutting. "Take a
     # cutting" overrides this to clone.
-    status = SelectField("Status", choices=_choices(PlantStatus), default="seedling")
+    status = SelectField("Status", choices=_choices(PlantStatus), default="vegetative")
     container = SelectField(
         "Container",
         choices=[("", "— not recorded —"), *_choices(Container)],
@@ -183,7 +183,7 @@ class TakeCuttingsForm(FlaskForm):
 
 
 class PopSeedsForm(FlaskForm):
-    """Start a run of seedlings from one strain in a single pass."""
+    """Start a pack of seeds from one strain in a single pass."""
 
     count = IntegerField(
         "How many", validators=[DataRequired(), NumberRange(min=1, max=200)], default=1

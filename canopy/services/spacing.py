@@ -18,7 +18,6 @@ from ..models import Group, Plant, PlantStatus, Space, SpaceStage
 
 STAGE_FOR_STATUS: dict[PlantStatus, SpaceStage | None] = {
     PlantStatus.clone: SpaceStage.clone,
-    PlantStatus.seedling: SpaceStage.clone,
     PlantStatus.vegetative: SpaceStage.vegetative,
     PlantStatus.flowering: SpaceStage.flowering,
     # Cut plants are nowhere: off the shelf and out of every count.

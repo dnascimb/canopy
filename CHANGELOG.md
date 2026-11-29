@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- **No more seedling status.** A plant up from seed is vegetative from the day it is
+  popped. Every seedling on file became vegetative, in its status and its event log; a
+  seedling -> vegetative step in the same place was dropped, one that moved spaces stays
+  as a move. Reports lose the Seedling column (that time now counts as veg), Pop seeds
+  defaults to the Veg Tent, and an older backup restores with seedling read as vegetative.
+- **A restore no longer doubles the plant event log.** Replacing everything kept the old
+  events (SQLite does not enforce the cascade), and they attached to whichever restored
+  plants reused their ids. Plant events are now cleared with everything else.
+
 - **Pop seeds.** A form on each strain page starts any number of seedlings in one go,
   labelled `<Strain> #n` and numbered on from the strain's other plants. They go into a
   new group named after the strain (or an existing group, or none), on the Clone Shelf by

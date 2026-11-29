@@ -134,8 +134,6 @@
   <g font-family="IBM Plex Mono, monospace" font-size="12">
     <rect x="10" y="26" width="92" height="30" rx="15" fill="none" stroke="#c9c1b5"></rect>
     <text x="56" y="45" fill="#c9c1b5" text-anchor="middle">seed</text>
-    <rect x="168" y="26" width="104" height="30" rx="15" fill="none" stroke="#7cb342"></rect>
-    <text x="220" y="45" fill="#7cb342" text-anchor="middle">seedling</text>
 
     <rect x="10" y="116" width="92" height="30" rx="15" fill="none" stroke="#5aa9e6"></rect>
     <text x="56" y="135" fill="#5aa9e6" text-anchor="middle">clone</text>
@@ -150,8 +148,7 @@
     <text x="390" y="239" fill="#e0574b" text-anchor="middle">killed</text>
 
     <g stroke="#968c7f" fill="none" marker-end="url(#ar)">
-      <path d="M102,41 L162,41"></path>
-      <path d="M220,56 L220,110"></path>
+      <path d="M102,41 C180,41 220,64 220,110"></path>
       <path d="M102,131 L162,131"></path>
       <path d="M272,131 L332,131"></path>
       <path d="M442,131 L502,131"></path>
@@ -206,11 +203,13 @@
   <div class="sec-head"><h2>The transitions</h2><span class="count">ten workflows</span></div>
 
   <div class="move">
-    <div class="flow"><span class="chip c-seed">seed</span><span class="arrow">→</span><span class="chip c-veg">seedling</span></div>
+    <div class="flow"><span class="chip c-seed">seed</span><span class="arrow">→</span><span class="chip c-veg">vegetative</span></div>
     <h3>Start a seed from the collection</h3>
     <ol class="steps">
-      <li><strong>Plants → Add plant.</strong> Status <code>seedling</code>, pick the strain.</li>
-      <li>Leave <strong>Location</strong> blank and it is placed by status — a seedling
+      <li><strong>Plants → Add plant.</strong> Status <code>vegetative</code> (the default),
+      pick the strain — or <strong>Pop seeds</strong> on the strain page for a whole pack.
+      There is no seedling status: a popped seed is in veg from day one.</li>
+      <li>Leave <strong>Location</strong> blank and it is placed by status — a plant in veg
       lands in the first vegetative space.</li>
       <li><strong>Inventory →</strong> find the strain, press <strong>−</strong> to drop
       the seed count.</li>

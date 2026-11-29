@@ -17,9 +17,9 @@ Screenshots use the demo season (`flask --app wsgi seed-demo`) with today pinned
 | **Flip** | The day a group goes to 12/12. Stored as *flower start*, recorded on the day it happens — a date after today is rejected. |
 | **Flower days** | Days from flip to harvest. The harvest (end) date is always `flip + flower days`. |
 | **Space** | A shelf, tent or room with a **stage** (clone, vegetative, flowering), any extra stages it doubles up for, and the number of plants it holds. |
-| **Location** | Where a plant is right now. Set it explicitly, or Canopy infers it: clones and seedlings on the clone-stage space, veg plants in the veg-stage space, flowering plants in their group's space. |
+| **Location** | Where a plant is right now. Set it explicitly, or Canopy infers it: clones on the clone-stage space, veg plants in the veg-stage space, flowering plants in their group's space. |
 | **Container** | Per plant: 16oz, 32oz, 1gal, 2gal or 3gal. Recorded as a fact — Canopy does not compute floor area from it. |
-| **Status** | Group: vegetative → flowering → drying → done (a new group starts as vegetative). Plant: clone, seedling, vegetative, flowering, harvested, killed. |
+| **Status** | Group: vegetative → flowering → drying → done (a new group starts as vegetative). Plant: clone, vegetative, flowering, harvested, killed. A plant up from seed is vegetative from the day it is popped; there is no seedling status. |
 | **Task** | A checkbox in the quick log: watered, fed, pest/mold treatment, defoliated, trained, transplanted, flushed, took clones, cleaned. |
 
 ## Dashboard
@@ -70,7 +70,7 @@ Screenshots use the demo season (`flask --app wsgi seed-demo`) with today pinned
 ![History](screenshots/history.png)
 
 Every plant on record, a row each, oldest start first, with no row limit. Each row is
-the plant page's life strip laid on a calendar: clone (blue), seedling, vegetative
+the plant page's life strip laid on a calendar: clone (blue), vegetative
 (green) and flowering (amber) stretches, ending in a grey mark for a harvest or a red
 one for a kill. Hover a stretch for its dates, days and — on the last one — how the plant
 ended and why; click to open the plant. The chart scrolls inside its own box both ways,
@@ -220,8 +220,8 @@ plant's notes as a paragraph of its own.
 ![Strain detail](screenshots/strain_detail.png)
 
 **Pop seeds**, on a strain page, starts a pack in one go: how many, which group (a new
-one named after the strain by default, an existing one, or none), where (the Clone Shelf
-by default) and the date (today at the latest). The seedlings are labelled
+one named after the strain by default, an existing one, or none), where (the Veg Tent
+by default) and the date (today at the latest). The plants start in veg, labelled
 `<Strain> #1`, `#2`, … continuing from the strain's highest number. Seed counts are left
 alone.
 
@@ -260,8 +260,8 @@ used for**, and plants moved there keep the stage they are already in.
 
 ### Moving plants through the tents
 
-Pop seeds or take cuts → they sit on the clone shelf (status *clone* or *seedling*). Open
-the group → **Move all living plants to Veg Tent**. When the flower tent opens, **Move all
+Take cuts → they sit on the clone shelf (status *clone*); popped seeds start in the Veg
+Tent (status *vegetative*). Open the group → **Move all living plants to Veg Tent**. When the flower tent opens, **Move all
 living plants to Flower Room** — the group becomes flowering, its flip date is today, and
 the timeline updates. Single plants can be moved from their own page.
 

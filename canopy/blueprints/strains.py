@@ -115,8 +115,8 @@ def detail(strain_id: int):
     plants = sorted(s.plants, key=lambda p: (p.group.number if p.group else 9999, p.label))
     pop_form = PopSeedsForm(sown_on=sched.today(), group_id=NEW_GROUP)
     spaces = _pop_choices(pop_form, s)
-    if shelf := spacing.default_space(SpaceStage.clone, spaces):
-        pop_form.space_id.data = shelf.id
+    if tent := spacing.default_space(SpaceStage.vegetative, spaces):
+        pop_form.space_id.data = tent.id
     return render_template(
         "strains/detail.html",
         strain=s,
@@ -128,7 +128,7 @@ def detail(strain_id: int):
 
 @bp.post("/<int:strain_id>/pop")
 def pop_seeds(strain_id: int):
-    """Pop N seeds of one strain: N seedlings, numbered on from the strain's other plants."""
+    """Pop N seeds of one strain: N plants in veg, numbered on from the strain's other plants."""
     s = db.session.get(Strain, strain_id) or abort(404)
     form = PopSeedsForm()
     _pop_choices(form, s)
@@ -156,18 +156,18 @@ def pop_seeds(strain_id: int):
 
     made = []
     for i in range(form.count.data):
-        seedling = Plant(
+        plant = Plant(
             label=f"{s.name} #{start + i}",
             strain=s,
             group=group,
-            status=PlantStatus.seedling,
+            status=PlantStatus.vegetative,
             space=space,
             started_on=form.sown_on.data,
         )
-        db.session.add(seedling)
+        db.session.add(plant)
         db.session.flush()
-        lifecycle.born(seedling, on=form.sown_on.data, space=space, note="Popped from seed.")
-        made.append(seedling)
+        lifecycle.born(plant, on=form.sown_on.data, space=space, note="Popped from seed.")
+        made.append(plant)
     db.session.commit()
 
     into = f" in {group.label}" if group else ""

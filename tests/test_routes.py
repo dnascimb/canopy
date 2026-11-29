@@ -2,7 +2,7 @@ import re
 from datetime import date, timedelta
 
 from canopy.extensions import db
-from canopy.models import Group, JournalEntry, Plant, PlantStatus, Space, Strain
+from canopy.models import Group, JournalEntry, Plant, PlantEvent, PlantStatus, Space, Strain
 from canopy.services import lifecycle
 
 
@@ -434,6 +434,8 @@ def test_backup_restore_roundtrip(client):
     g7 = db.session.query(Group).filter_by(number=7).one()
     assert {p.strain.name for p in g7.plants} == {"EQ Haze", "Durban Poison"}
     assert g7.space.name == "Flower Room"
+    # the old event log goes with the old plants rather than latching onto the new ones
+    assert db.session.query(PlantEvent).count() == len(payload["plant_events"])
 
 
 def test_restore_rejects_bad_payload(client):
@@ -574,7 +576,7 @@ def test_add_plant_reuses_a_known_strain_whatever_the_casing(client):
             "strain": "eq haze",  # already on file as "EQ Haze"
             "group_id": 0,
             "space_id": 0,
-            "status": "seedling",
+            "status": "vegetative",
             "started_on": "2026-09-07",
         },
         follow_redirects=True,
@@ -633,7 +635,7 @@ def test_lineage_typed_on_the_plant_form_lands_on_the_strain(client):
             "strain": "Brand New Line",
             "group_id": 0,
             "space_id": 0,
-            "status": "seedling",
+            "status": "vegetative",
             "started_on": "2026-09-07",
             "lineage": "Mother x Father",
         },
@@ -652,7 +654,7 @@ def test_lineage_typed_on_the_plant_form_lands_on_the_strain(client):
             "strain": "EQ Haze",
             "group_id": 0,
             "space_id": 0,
-            "status": "seedling",
+            "status": "vegetative",
             "started_on": "2026-09-07",
             "lineage": "Something Else x Wrong",
         },
@@ -678,10 +680,11 @@ def test_plants_table_truncates_long_notes(client):
     assert "left alone" in html  # a short note is untouched
 
 
-def test_add_plant_defaults_seedling_and_a_cutting_defaults_clone(client):
+def test_add_plant_defaults_vegetative_and_a_cutting_defaults_clone(client):
     """Plants are added the day they start — from seed, or off another plant."""
     plain = client.get("/plants/new").data.decode()
-    assert '<option selected value="seedling">' in plain
+    assert '<option selected value="vegetative">' in plain
+    assert 'value="seedling"' not in plain  # retired: a plant from seed is in veg
 
     mother = db.session.query(Plant).filter_by(label="EQ Haze").one()
     cutting = client.get(f"/plants/new?parent={mother.id}").data.decode()
@@ -988,7 +991,10 @@ def _fresh_strain() -> Strain:
 def test_pop_a_pack_of_seeds_into_a_new_group(client):
     strain = _fresh_strain()
     shelf = db.session.query(Space).filter_by(name="Clone Shelf").one()
-    assert "Pop seeds" in client.get(f"/strains/{strain.id}").data.decode()
+    page = client.get(f"/strains/{strain.id}").data.decode()
+    assert "Pop seeds" in page
+    tent = db.session.query(Space).filter_by(name="Veg Tent").one()
+    assert f'<option selected value="{tent.id}">' in page  # into the veg tent by default
     r = client.post(
         f"/strains/{strain.id}/pop",
         data={"count": 22, "group_id": -1, "space_id": shelf.id, "sown_on": "2026-09-07"},
@@ -1000,9 +1006,9 @@ def test_pop_a_pack_of_seeds_into_a_new_group(client):
     made = sorted(group.plants, key=lambda p: p.id)
     assert [p.label for p in made] == [f"Pack Test #{n}" for n in range(1, 23)]
     assert all(p.strain_id == strain.id and p.space_id == shelf.id for p in made)
-    assert all(p.status == PlantStatus.seedling for p in made)
+    assert all(p.status == PlantStatus.vegetative for p in made)
     assert all(p.started_on == date(2026, 9, 7) for p in made)
-    assert all([e.to_status for e in p.events] == [PlantStatus.seedling] for p in made)
+    assert all([e.to_status for e in p.events] == [PlantStatus.vegetative] for p in made)
     assert group.flower_start is None  # popping seeds is not a flip
 
     # a second pack into the same group carries the numbering on

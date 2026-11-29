@@ -79,7 +79,7 @@ class Container(enum.StrEnum):
 
 class PlantStatus(enum.StrEnum):
     clone = "clone"
-    seedling = "seedling"
+    # No seedling: a plant up from seed is vegetative from day one (retired 2026-11-29).
     vegetative = "vegetative"
     flowering = "flowering"
     # Cut and hanging. The group-level word for this is "drying"; at the plant level it is

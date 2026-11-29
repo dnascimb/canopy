@@ -12,7 +12,7 @@ comes down.
 | Area | What you can do |
 | --- | --- |
 | **Dashboard** | Season timeline (Gantt) with Flowering, Veg and Clone tabs and a Full cycle toggle; the cards below follow the tab (in flower now, or what is in that space now); the next 30 days of milestones. The timeline shows the last year, latest 33 rows. |
-| **History** | Every plant on record on one scrolling chart, a row each, split into its clone, seedling, veg and flower stretches, ending in a harvest or kill mark. No row limit. |
+| **History** | Every plant on record on one scrolling chart, a row each, split into its clone, veg and flower stretches, ending in a harvest or kill mark. No row limit. |
 | **Schedule** | Full event table (every start and end of flower, sortable on any column, future milestones shaded), print view, Markdown export (bulleted groups + event table + ASCII timeline for Joplin/Obsidian/GitHub), JSON backup and restore. |
 | **Groups** | Create batches, record the flip date on the day it happens, set flower days, assign a space, track status (vegetative → flowering → drying → done), record harvests — which bring the plants down and start the group drying — and journal entries. |
 | **Plants** | Individual plants of a strain in a group, with status, start/end dates, kill reason, notes; filter by status, group or strain. |
