@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- **A plant chopped early shows the days it ran.** Pacific Nepalese, flipped Oct 2 and
+  harvested Dec 1 (day 61), drew a 60-day bar labelled "70d": a plant outside a group
+  reported its planned length, where a group already reported its real span. It now reads
+  60d, like Franco SLH #48 in group 37 beside it. The strain page heading adds what its
+  harvests actually ran ("harvested at 60–66 days, avg 64 (6 runs)") and its plant table a
+  Days column; the strain's planned flower days are left for the grower to change.
 - **A group's status follows its plants.** Group 29 read "drying" in the Veg Tent with a
   plant in flower in the Flower Room. On 2026-10-13 its six seedlings were set to veg one
   by one, and each change "settled" the group: the rule only asked whether anything was

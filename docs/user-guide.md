@@ -219,6 +219,12 @@ plant's notes as a paragraph of its own.
 
 ![Strain detail](screenshots/strain_detail.png)
 
+**How long it actually ran.** The strain page's heading puts your real harvests beside the
+planned flower days — "70 day flower · harvested at 60–66 days, avg 64 (6 runs)" — and
+the plant table's **Days** column gives each harvested plant's flip-to-chop length. Culls
+don't count. The planned flower days never change on their own: if your runs keep landing
+early, edit the strain.
+
 **Pop seeds**, on a strain page, starts a pack in one go: how many, which group (a new
 one named after the strain by default, an existing one, or none), where (the Veg Tent
 by default) and the date (today at the latest). The plants start in veg, labelled

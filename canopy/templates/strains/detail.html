@@ -3,7 +3,7 @@
 {% block title %}{{ strain.name }}{% endblock %}
 {% block content %}
 <div class="page-head">
-  <div><h1>{{ strain.name }}</h1><p class="sub">{{ badge(strain.seed_type.value) }}{% if strain.breeder %} · {{ strain.breeder }}{% endif %} · {{ strain.flower_days }} day flower · {{ strain.seeds_on_hand }} seeds on hand</p></div>
+  <div><h1>{{ strain.name }}</h1><p class="sub">{{ badge(strain.seed_type.value) }}{% if strain.breeder %} · {{ strain.breeder }}{% endif %} · {{ strain.flower_days }} day flower{% set hd = strain.harvest_days %}{% if hd %} · harvested at {% if hd|length == 1 %}{{ hd[0] }} days (1 run){% else %}{{ hd|first }}{% if hd|first != hd|last %}–{{ hd|last }}{% endif %} days, avg {{ (hd|sum / hd|length)|round|int }} ({{ hd|length }} runs){% endif %}{% endif %} · {{ strain.seeds_on_hand }} seeds on hand</p></div>
   <div class="actions">
     <a class="btn" href="{{ url_for('plants.create', strain=strain.id) }}">Add plant</a>
     <a class="btn" href="{{ url_for('strains.edit', strain_id=strain.id) }}">Edit</a>
@@ -15,7 +15,7 @@
     <div class="section-head"><h2>Plants grown</h2><span class="hint">{{ plants|length }} total · {{ strain.living_plants|length }} living</span></div>
     <div class="panel tight table-wrap">
       <table>
-        <thead><tr><th>Plant</th><th>Group</th><th>Status</th><th>Flip</th><th>Harvest</th><th>Notes</th></tr></thead>
+        <thead><tr><th>Plant</th><th>Group</th><th>Status</th><th>Flip</th><th>Harvest</th><th>Days</th><th>Notes</th></tr></thead>
         <tbody>
         {% for p in plants %}
           <tr class="{{ 'done' if p.status.value in ('killed','harvested') }}">
@@ -24,10 +24,11 @@
             <td>{{ badge(p.status.value) }}</td>
             <td class="date">{{ p.flower_start|d }}</td>
             <td class="date">{{ p.flower_end|d }}</td>
+            <td class="num">{{ p.run_days if p.status.value == 'harvested' and p.run_days is not none else '' }}</td>
             <td class="muted small">{{ p.end_reason or p.notes or '' }}</td>
           </tr>
         {% else %}
-          <tr><td colspan="6" class="empty">No plants of this strain yet.</td></tr>
+          <tr><td colspan="7" class="empty">No plants of this strain yet.</td></tr>
         {% endfor %}
         </tbody>
       </table>

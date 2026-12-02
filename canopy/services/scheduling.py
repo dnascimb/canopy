@@ -106,7 +106,9 @@ class LonePlant:
 
     @property
     def flower_days(self) -> int:
-        return self.plant.flower_days
+        # The run as it happened, like Group.flower_days: a plant chopped early reads its
+        # real length, not the plan it was projected from.
+        return self.plant.run_days or self.plant.flower_days
 
     @property
     def living_plants(self) -> list[Plant]:

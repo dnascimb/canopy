@@ -201,6 +201,19 @@ class Strain(TimestampMixin, db.Model):
     def living_plants(self) -> list[Plant]:
         return [p for p in self.plants if p.status != PlantStatus.killed]
 
+    @property
+    def harvest_days(self) -> list[int]:
+        """How long each harvested plant of this strain actually flowered, flip to chop.
+
+        A record beside the planned `flower_days`, never a change to it: one early chop
+        can be a one-off, and the plan is the grower's to move.
+        """
+        return sorted(
+            p.run_days
+            for p in self.plants
+            if p.status == PlantStatus.harvested and p.run_days is not None
+        )
+
     def __repr__(self) -> str:  # pragma: no cover
         return f"<Strain {self.name}>"
 
@@ -497,6 +510,13 @@ class Plant(TimestampMixin, db.Model):
 
             return max(projected, today() + timedelta(days=1))
         return projected
+
+    @property
+    def run_days(self) -> int | None:
+        """Length of this run as it happened: flip to harvest, cull or move once it has
+        ended, the plan while it is still going. None if it never flowered."""
+        start, end = self.flower_start, self.flower_end
+        return (end - start).days if start and end else None
 
     def is_flowering_on(self, day: date) -> bool:
         start, end = self.flower_start, self.flower_end

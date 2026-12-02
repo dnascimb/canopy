@@ -162,3 +162,28 @@ def test_kept_in_reads_the_whole_cutting_line(app):
     seed.status = PlantStatus.harvested
     assert c1.kept_in is None
     assert c1.line_stages == ["flower"]  # Line #2, the cutting off its dead cutting
+
+
+def test_a_strain_records_how_long_its_harvests_ran(client):
+    """Each harvest's real length sits beside the strain's planned flower days."""
+    strain = Strain(name="Run Length Probe", flower_days=70)
+    db.session.add(strain)
+    runs = [("a", date(2026, 6, 1), date(2026, 7, 31)), ("b", date(2026, 6, 1), date(2026, 8, 3))]
+    for label, flip, chop in runs:
+        p = Plant(label=label, strain=strain)
+        db.session.add(p)
+        lifecycle.set_flip([p], flip)
+        db.session.flush()
+        lifecycle.record(p, PlantStatus.harvested, on=chop)
+    culled = Plant(label="c", strain=strain)
+    db.session.add(culled)
+    lifecycle.set_flip([culled], date(2026, 6, 1))
+    db.session.flush()
+    lifecycle.record(culled, PlantStatus.killed, on=date(2026, 6, 20))
+    db.session.commit()
+
+    # A cull is not a harvest, and the plan is untouched.
+    assert strain.harvest_days == [60, 63]
+    assert strain.flower_days == 70
+    html = client.get(f"/strains/{strain.id}").get_data(as_text=True)
+    assert "70 day flower · harvested at 60–63 days, avg 62 (2 runs)" in html

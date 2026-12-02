@@ -387,3 +387,24 @@ def test_history_rows_read_the_stage_off_a_lone_kill_event(app):
     assert [(s["status"], s["start"], s["end"]) for s in row["segments"]] == [
         ("vegetative", "2026-08-02", "2026-09-01")
     ]
+
+
+def test_a_lone_plant_harvested_early_shows_the_days_it_ran(app):
+    """Pacific Nepalese: planned for 70, chopped on day 61. Its bar said "70d" while
+    drawing a 60-day bar, because a lone plant reported the plan, not the run."""
+    from canopy.models import PlantStatus
+    from canopy.services import lifecycle
+
+    p = _run("Early chop", flip=date(2026, 7, 1))
+    lifecycle.record(p, PlantStatus.harvested, on=date(2026, 8, 30))
+    db.session.commit()
+    assert sched.LonePlant(p).flower_days == 60
+    row = next(r for r in sched.timeline_rows(units(), ref=REF) if r["label"] == "Early chop")
+    assert row["days"] == 60
+    # The plan is left as it was.
+    assert p.flower_days == 70
+
+
+def test_a_lone_plant_still_flowering_shows_its_plan(app):
+    p = _run("Mid run", flip=date(2026, 9, 1), days=63)
+    assert sched.LonePlant(p).flower_days == 63
