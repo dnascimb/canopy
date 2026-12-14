@@ -62,6 +62,20 @@ def main() -> None:
         g4 = db.session.query(Group).filter_by(number=4).one().id
         p_zap = db.session.query(Plant).filter_by(label="Zap 3").one().id
         s_leb = db.session.query(Strain).filter_by(name="Lebanese Honey").one().id
+        # A long-flower haze shows the grow section at its fullest, as imported from the sheet.
+        from canopy.models import GrowProfile
+
+        sbh = db.session.query(Strain).filter_by(name="Super Blue Haze").one()
+        sbh.grow_profile = GrowProfile.long
+        sbh.flower_pot = "Flower in 1 gal → up-pot to 3 gal at day 21"
+        sbh.multical = "3 tbsp in the 3 gal mix only"
+        sbh.epsom = "No"
+        sbh.top_dress = "No (no Multi-Cal after the day-21 up-pot)"
+        sbh.grow_notes = (
+            "Haze-leaning sativa at 77 days: small-pot pacing keeps the stretch under the light."
+        )
+        db.session.commit()
+        s_sbh = sbh.id
 
     # CSS selectors whose bounding boxes are recorded for scripts/annotate.py
     boxes_for = {
@@ -126,6 +140,7 @@ def main() -> None:
         ("plant_detail", f"/plants/{p_zap}", False),
         ("inventory", "/strains/", True),
         ("strain_detail", f"/strains/{s_leb}", False),
+        ("strain_grow", f"/strains/{s_sbh}", True),
         ("spaces", "/spaces/", True),
         ("journal", "/journal/", True),
         ("reports", "/reports/", True),

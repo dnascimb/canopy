@@ -150,6 +150,12 @@ def list_strains():
                 "seeds_on_hand": s.seeds_on_hand,
                 "size": s.size.value,
                 "expression": s.expression.value if s.expression else None,
+                "grow_profile": s.grow_profile.value if s.grow_profile else None,
+                "flower_pot": s.flower_pot,
+                "multical": s.multical,
+                "epsom": s.epsom,
+                "top_dress": s.top_dress,
+                "grow_notes": s.grow_notes,
                 "plants": len(s.plants),
             }
             for s in db.session.query(Strain).order_by(Strain.name)

@@ -10,6 +10,7 @@ from ..models import (
     Expression,
     Group,
     GroupStatus,
+    GrowProfile,
     Harvest,
     JournalEntry,
     Plant,
@@ -63,6 +64,12 @@ def dump() -> dict:
                 "size": s.size.value,
                 "expression": s.expression.value if s.expression else None,
                 "notes": s.notes,
+                "grow_profile": s.grow_profile.value if s.grow_profile else None,
+                "flower_pot": s.flower_pot,
+                "multical": s.multical,
+                "epsom": s.epsom,
+                "top_dress": s.top_dress,
+                "grow_notes": s.grow_notes,
             }
             for s in db.session.query(Strain).order_by(Strain.id)
         ],
@@ -199,6 +206,13 @@ def _load(payload: dict, *, replace: bool) -> dict[str, int]:
             size=PlantSize(s.get("size", "medium")),
             expression=Expression(s["expression"]) if s.get("expression") else None,
             notes=s.get("notes"),
+            # Backups from before 2026-12-13 carry no grow profile.
+            grow_profile=GrowProfile(s["grow_profile"]) if s.get("grow_profile") else None,
+            flower_pot=s.get("flower_pot"),
+            multical=s.get("multical"),
+            epsom=s.get("epsom"),
+            top_dress=s.get("top_dress"),
+            grow_notes=s.get("grow_notes"),
         )
         db.session.add(obj)
         db.session.flush()

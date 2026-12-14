@@ -49,6 +49,19 @@ class Expression(enum.StrEnum):
     hybrid = "hybrid"
 
 
+class GrowProfile(enum.StrEnum):
+    """Which variation on Dan's easy-soil recipe a strain gets. The steps for each live in
+    services/grow.py; the strain carries its own pot, Multi-Cal and Epsom lines."""
+
+    baseline = "baseline"
+    baseline_mg = "baseline_mg"  # Chem/OG or Glue in the family tree: Epsom on standby
+    picky = "picky"  # straight Chem/OG/Sour Diesel cut
+    heavy = "heavy"
+    long = "long"  # 77-90 days
+    very_long = "very_long"  # 91+ days
+    auto = "auto"
+
+
 class PlantSize(enum.StrEnum):
     small = "small"
     medium = "medium"
@@ -184,6 +197,16 @@ class Strain(TimestampMixin, db.Model):
         db.Enum(Expression, native_enum=False, length=10)
     )
     notes: Mapped[str | None] = mapped_column(db.Text)
+    # How to grow it on the easy-soil recipe. Profile first; the rest are this strain's own
+    # lines, as written in the grow-profile sheet, and edited like any other field.
+    grow_profile: Mapped[GrowProfile | None] = mapped_column(
+        db.Enum(GrowProfile, native_enum=False, length=20)
+    )
+    flower_pot: Mapped[str | None] = mapped_column(db.String(120))
+    multical: Mapped[str | None] = mapped_column(db.String(120))
+    epsom: Mapped[str | None] = mapped_column(db.String(120))
+    top_dress: Mapped[str | None] = mapped_column(db.String(120))
+    grow_notes: Mapped[str | None] = mapped_column(db.Text)
 
     plants: Mapped[list[Plant]] = relationship(back_populates="strain")
 

@@ -219,6 +219,15 @@ plant's notes as a paragraph of its own.
 
 ![Strain detail](screenshots/strain_detail.png)
 
+**How to grow it.** Under the plant table, the strain's grow profile: which variation on
+the easy-soil recipe it gets, its flower pot, Multi-Cal, Epsom and top-dress, why, the
+profile's steps (the long-flower profiles walk through the 1 gal to 3 gal pacing day by
+day), and the watering every plant gets. Change any of it on the strain's edit page. To
+load a whole sheet, run `flask --app wsgi import-grow-profiles <sheet.csv>`; add
+`--estimated-days` to also take the sheet's estimated flower days.
+
+![How to grow it](screenshots/strain_grow.png)
+
 **How long it actually ran.** The strain page's heading puts your real harvests beside the
 planned flower days — "70 day flower · harvested at 60–66 days, avg 64 (6 runs)" — and
 the plant table's **Days** column gives each harvested plant's flip-to-chop length. Culls

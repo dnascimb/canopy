@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- **How to grow it, on every strain page.** Each strain carries a grow profile, one of
+  seven variations on the easy-soil recipe (baseline, baseline with Epsom on standby,
+  picky Chem/OG cut, heavy feeder, long flower, very long flower, autoflower), and its own
+  flower pot, Multi-Cal, Epsom and top-dress lines. The strain page shows them with the
+  profile's steps and the watering every plant gets; the strain form edits them, and
+  backups, the API and the inventory export carry them. `flask import-grow-profiles
+  <sheet.csv>` loads them from the grow-profile sheet, matched on name and breeder. Flower
+  days are left alone unless `--estimated-days` is passed.
 - **A plant chopped early shows the days it ran.** Pacific Nepalese, flipped Oct 2 and
   harvested Dec 1 (day 61), drew a 60-day bar labelled "70d": a plant outside a group
   reported its planned length, where a group already reported its real span. It now reads

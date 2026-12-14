@@ -33,6 +33,33 @@
         </tbody>
       </table>
     </div>
+    <div class="section-head mt"><h2>How to grow it</h2>{% if profile %}<span class="hint">{{ profile.label }}</span>{% endif %}</div>
+    <div class="panel grow">
+      {% if profile %}
+        <p class="soft">{{ profile.summary }}</p>
+        {% if strain.flower_pot or strain.multical or strain.epsom or strain.top_dress %}
+        <dl class="kv mt">
+          {% if strain.flower_pot %}<dt>Flower pot</dt><dd>{{ strain.flower_pot }}</dd>{% endif %}
+          {% if strain.multical %}<dt>Multi-Cal</dt><dd>{{ strain.multical }}</dd>{% endif %}
+          {% if strain.epsom %}<dt>Epsom</dt><dd>{{ strain.epsom }}</dd>{% endif %}
+          {% if strain.top_dress %}<dt>Top-dress</dt><dd>{{ strain.top_dress }}</dd>{% endif %}
+        </dl>
+        {% endif %}
+        {% if strain.grow_notes %}<p class="mt muted small">{{ strain.grow_notes }}</p>{% endif %}
+        {% if profile.steps %}
+        <h3 class="mt">Step by step</h3>
+        <dl class="kv steps">
+          {% for when, what in profile.steps %}<dt>{{ when }}</dt><dd>{{ what }}</dd>{% endfor %}
+        </dl>
+        {% endif %}
+        <h3 class="mt">Every plant</h3>
+        <ul class="plain">
+          {% for line in every_plant %}<li>{{ line }}</li>{% endfor %}
+        </ul>
+      {% else %}
+        <p class="empty">No grow profile yet. <a href="{{ url_for('strains.edit', strain_id=strain.id) }}">Pick one</a> on the edit page.</p>
+      {% endif %}
+    </div>
   </section>
   <section>
     <div class="section-head"><h2>Pop seeds</h2></div>

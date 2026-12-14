@@ -11,6 +11,7 @@ from ..models import (
     Expression,
     Group,
     GroupStatus,
+    GrowProfile,
     Plant,
     PlantSize,
     PlantStatus,
@@ -20,7 +21,7 @@ from ..models import (
     Strain,
     next_group_color,
 )
-from ..services import inventory, inventory_export, lifecycle, spacing
+from ..services import grow, inventory, inventory_export, lifecycle, spacing
 from ..services import scheduling as sched
 
 bp = Blueprint("strains", __name__)
@@ -84,6 +85,7 @@ def create():
         s.seed_type = SeedType(form.seed_type.data)
         s.size = PlantSize(form.size.data)
         s.expression = Expression(form.expression.data) if form.expression.data else None
+        s.grow_profile = GrowProfile(form.grow_profile.data) if form.grow_profile.data else None
         db.session.add(s)
         db.session.commit()
         flash(f"Added {s.name} to inventory.", "success")
@@ -123,6 +125,8 @@ def detail(strain_id: int):
         plants=plants,
         pop_form=pop_form,
         PlantStatus=PlantStatus,
+        profile=grow.PROFILES.get(s.grow_profile),
+        every_plant=grow.EVERY_PLANT,
     )
 
 
@@ -185,11 +189,14 @@ def pop_seeds(strain_id: int):
 def edit(strain_id: int):
     s = db.session.get(Strain, strain_id) or abort(404)
     form = StrainForm(obj=s)
+    if request.method == "GET":
+        form.grow_profile.data = s.grow_profile.value if s.grow_profile else ""
     if form.validate_on_submit():
         form.populate_obj(s)
         s.seed_type = SeedType(form.seed_type.data)
         s.size = PlantSize(form.size.data)
         s.expression = Expression(form.expression.data) if form.expression.data else None
+        s.grow_profile = GrowProfile(form.grow_profile.data) if form.grow_profile.data else None
         db.session.commit()
         flash("Saved changes.", "success")
         return redirect(url_for("strains.detail", strain_id=s.id))

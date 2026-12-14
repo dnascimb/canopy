@@ -48,6 +48,27 @@ def register(app: Flask) -> None:
 
         click.echo(markdown_export(db.session.query(Group).all()))
 
+    @app.cli.command("import-grow-profiles")
+    @click.argument("path", type=click.Path(exists=True, dir_okay=False))
+    @click.option(
+        "--estimated-days",
+        is_flag=True,
+        help="Also set flower days on strains whose row says they were estimated.",
+    )
+    def import_grow_profiles(path: str, estimated_days: bool) -> None:
+        """Load each strain's grow profile from the grow-profile sheet (CSV)."""
+        from .services.grow import import_profiles, read_sheet
+
+        result = import_profiles(read_sheet(path), estimated_days=estimated_days)
+        db.session.commit()
+        click.echo(f"Updated {result.updated} strains.")
+        for s, old, new in result.flower_days_changed:
+            click.echo(f"  {s.display_name}: {old} -> {new} flower days")
+        if result.unmatched:
+            click.echo(
+                f"No strain matched {len(result.unmatched)} rows: " + ", ".join(result.unmatched)
+            )
+
     @app.cli.command("export-json")
     def export_json() -> None:
         """Print a full JSON backup of the database."""

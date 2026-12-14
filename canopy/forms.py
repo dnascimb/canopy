@@ -20,6 +20,7 @@ from .models import (
     Container,
     Expression,
     GroupStatus,
+    GrowProfile,
     PlantSize,
     PlantStatus,
     SeedType,
@@ -58,6 +59,20 @@ class StrainForm(FlaskForm):
         "Expression", choices=_choices(Expression, blank="Unknown"), validators=[Optional()]
     )
     notes = TextAreaField("Notes", validators=[Optional()])
+    grow_profile = SelectField("Grow profile", validators=[Optional()])
+    flower_pot = StringField("Flower pot", validators=[Optional(), Length(max=120)])
+    multical = StringField("Multi-Cal at transplant", validators=[Optional(), Length(max=120)])
+    epsom = StringField("Epsom", validators=[Optional(), Length(max=120)])
+    top_dress = StringField("Multi-Cal top-dress", validators=[Optional(), Length(max=120)])
+    grow_notes = TextAreaField("Why this profile", validators=[Optional()])
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        from .services.grow import PROFILES
+
+        self.grow_profile.choices = [("", "Not set")] + [
+            (g.value, PROFILES[g].label) for g in GrowProfile
+        ]
 
 
 def not_in_future(form, field):

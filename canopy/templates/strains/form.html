@@ -16,6 +16,15 @@
   </div>
   {{ field(form.lineage, help='e.g. Red Lebanese x (PNW HashPlant x Northern Lights #1)') }}
   {{ field(form.notes) }}
+  <h2 class="mt">How to grow it</h2>
+  <div class="form-grid">
+    {{ field(form.grow_profile, help='Which variation on the easy-soil recipe. Its steps show on the strain page.') }}
+    {{ field(form.flower_pot) }}
+    {{ field(form.multical) }}
+    {{ field(form.epsom) }}
+    {{ field(form.top_dress) }}
+  </div>
+  {{ field(form.grow_notes) }}
   <div class="form-actions">
     <button class="btn primary" type="submit">{{ 'Save changes' if strain else 'Add strain' }}</button>
     <a class="btn ghost" href="{{ url_for('strains.detail', strain_id=strain.id) if strain else url_for('strains.index') }}">Cancel</a>

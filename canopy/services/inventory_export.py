@@ -16,6 +16,7 @@ from sqlalchemy import func
 
 from ..extensions import db
 from ..models import Strain
+from .grow import PROFILES
 
 
 def _strains() -> list[Strain]:
@@ -36,6 +37,12 @@ def _row(s: Strain) -> dict:
         "plants": len(s.plants),
         "living_plants": len(s.living_plants),
         "notes": s.notes,
+        "grow_profile": s.grow_profile.value if s.grow_profile else None,
+        "flower_pot": s.flower_pot,
+        "multical": s.multical,
+        "epsom": s.epsom,
+        "top_dress": s.top_dress,
+        "grow_notes": s.grow_notes,
     }
 
 
@@ -67,6 +74,9 @@ def to_markdown(today: date) -> str:
                 out.append(f"Lineage: {s.lineage}")
             if r["plants"]:
                 out.append(f"Plants grown: {r['plants']} ({r['living_plants']} living)")
+            if s.grow_profile:
+                grow = [PROFILES[s.grow_profile].label, s.flower_pot, s.multical]
+                out.append("Grow: " + " · ".join(g for g in grow if g))
             if s.notes:
                 out += ["", s.notes.replace("\r\n", "\n").strip()]
     return "\n".join(out) + "\n"

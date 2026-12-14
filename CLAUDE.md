@@ -179,6 +179,9 @@ rendered client-side by `static/js/timeline.js` from JSON that the templates inl
 * **New screen** → blueprint module in `blueprints/`, register in `create_app`, template
   folder, nav link in `base.html`, route test in `tests/test_routes.py`, screenshot entry
   in `scripts/screenshots.py`.
+* **Grow profiles** → the steps per profile live in `services/grow.py` (`PROFILES`,
+  `EVERY_PLANT`); the strain's own lines are columns on `Strain`. Steps hold only what the
+  strain's lines don't say. Reference only: never a reminder or a due date.
 * **Schema migration** → the app uses `db.create_all()`; for existing databases add an
   Alembic migration (Flask-Migrate is the intended path) or ship a one-off script.
 
