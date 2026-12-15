@@ -33,10 +33,11 @@ Screenshots use the demo season (`flask --app wsgi seed-demo`) with today pinned
    the elapsed portion. A veg or clone tab has one bar per group or lone plant for the
    time it spent in that space, read off its moves; a bar still running reaches today.
    The red line is today. Hover a bar for dates, day count and plant list; click it to
-   open the group or plant. Each tab shows the last year, at most the latest 33 rows —
+   open the group or plant. Each tab shows everything still going, plus the latest finished rows from the last year,
+   33 rows in all —
    the Schedule and History pages show everything. **Full cycle**, at the right of the
-   tabs, stays on across tabs: on Flowering it adds the stretch before the flip and
-   groups not flipped yet; on a space tab it adds the plants' lives before they came in
+   tabs, stays on across tabs: on Flowering it adds the stretch before the flip (plants
+   not flipped yet are on the Veg Tent and Clone Shelf tabs); on a space tab it adds the plants' lives before they came in
    and after they left, drawn faint. Scrolls sideways on narrow screens.
    **Project veg tent**, beside it, is a what-if for the flower room: if nothing new went
    into veg and everything in the Veg Tent flipped after 5 weeks of veg, this is what the

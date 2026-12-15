@@ -18,7 +18,7 @@ def index():
     ref = sched.today()
 
     units = sched.scheduled_units(groups, plants)
-    rows = sched.recent_rows(sched.timeline_rows(units, ref=ref, include_unflipped=True), ref=ref)
+    rows = sched.recent_rows(sched.timeline_rows(units, ref=ref), ref=ref)
     # Tabs beside the flowering timeline: time spent on the clone shelf and in the veg tent.
     stay_tabs = [
         (
@@ -34,11 +34,9 @@ def index():
     # is still a thing with a flip date and a harvest, and the cards are the only part
     # of this page anyone reads.
     # "Project veg tent": the flower room if everything in veg flipped after five weeks
-    # and nothing new went in; "+ clones" brings the clone shelf through veg too. Units
-    # not yet flipped are dropped; their plants are the projected bars.
-    flipped = [r for r in rows if r["start"]]
-    projected = flipped + sched.veg_projection(plants, ref=ref)
-    projected_all = flipped + sched.veg_projection(plants, ref=ref, clones=True)
+    # and nothing new went in; "+ clones" brings the clone shelf through veg too.
+    projected = rows + sched.veg_projection(plants, ref=ref)
+    projected_all = rows + sched.veg_projection(plants, ref=ref, clones=True)
     active = [u for u in units if u.is_flowering_on(ref)]
     active.sort(key=lambda u: u.flower_end)
 

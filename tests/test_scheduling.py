@@ -546,3 +546,14 @@ def test_dashboard_offers_the_clone_projection(client):
     html = client.get("/").get_data(as_text=True)
     assert "+ clones" in html and 'data-projected="all"' in html
     assert '"cut_on": "2026-09-01"' in html
+
+
+def test_a_group_still_in_veg_is_not_on_the_flowering_chart(app):
+    """Full cycle used to bring in unflipped groups, but never unflipped lone plants, so
+    Pineapple Thai ×6 and Chillmatic ×9 showed while the rest of the veg tent did not."""
+    g = Group(number=961, name="Still vegging", color="#123456")
+    db.session.add(g)
+    _vegging("Veg in group", cut_on=date(2026, 8, 1), veg_on=date(2026, 8, 15), group=g)
+    _vegging("Veg alone", cut_on=date(2026, 8, 1), veg_on=date(2026, 8, 15))
+    labels = [r["label"] for r in sched.timeline_rows(units(), ref=REF)]
+    assert "Still vegging" not in labels and "Veg alone" not in labels

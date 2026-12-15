@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- **Charts never drop a plant that is still there.** The dashboard charts kept the 33
+  latest rows by start date, so the oldest current ones fell off first: Green Crack c1 c1,
+  on the clone shelf since Oct 13, had a card under the Clone Shelf tab but no bar. Now
+  every current row shows (a run not yet over, a stay still open) and only finished rows
+  are trimmed to fit 33.
+- **Full cycle no longer puts veg groups on the Flowering chart.** It brought in groups
+  that had not flipped, but not lone plants, so Pineapple Thai ×6 and Chillmatic ×9
+  showed while the rest of the Veg Tent did not. Unflipped plants are on the Veg Tent and
+  Clone Shelf tabs and in the projections, as CLAUDE.md already said.
 - **Project veg tent + clones.** A second button beside Project veg tent adds the Clone
   Shelf: each cutting moves to veg 3 weeks after its cut (today if past that), then 5
   weeks of veg, then flower. Clone rows carry a ✂; under Full cycle their lead-up is

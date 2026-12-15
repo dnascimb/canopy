@@ -18,7 +18,7 @@ def index():
     ref = sched.today()
     groups = db.session.query(Group).all()
     units = sched.scheduled_units(groups, db.session.query(Plant).all())
-    rows = sched.timeline_rows(units, ref=ref, include_unflipped=True)
+    rows = sched.timeline_rows(units, ref=ref)
     return render_template(
         "schedule/index.html",
         rows=rows,

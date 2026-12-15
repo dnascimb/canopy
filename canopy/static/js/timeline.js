@@ -6,8 +6,7 @@
  *
  * One toggle above the chart: "Full cycle".
  *   off  flower spans only. The default, and byte-for-byte what this drew before.
- *   on   adds the pre-flower span in front of each bar, and brings in units that have
- *        not flipped yet. Space rows (the dashboard's Veg and Clone tabs) also carry
+ *   on   adds the pre-flower span in front of each bar. Space rows (the dashboard's Veg and Clone tabs) also carry
  *        `post_end`: the plants' lives after they left, drawn behind the bar.
  * Rows with `projected` (the dashboard's "Project veg tent") are a what-if: dashed, and
  * their tip says when the plants went into veg. Under Full cycle their lead-up is drawn in

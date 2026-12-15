@@ -117,13 +117,17 @@ def test_dashboard_timeline_shows_the_last_year_and_at_most_33_rows(app, client)
     from canopy.services import lifecycle
 
     strain = db.session.query(Strain).first()
-    old = Plant(label="Last Season", strain=strain)
-    db.session.add(old)
-    lifecycle.set_flip([old], date(2025, 6, 1), days=60)
-    for i in range(40):
-        p = Plant(label=f"Recent {i}", strain=strain)
+
+    def run(label, flip):
+        p = Plant(label=label, strain=strain)
         db.session.add(p)
-        lifecycle.set_flip([p], date(2026, 5, 1) + timedelta(days=i), days=60)
+        lifecycle.set_flip([p], flip, days=60)
+        db.session.flush()
+        lifecycle.record(p, PlantStatus.harvested, on=flip + timedelta(days=60))
+
+    run("Last Season", date(2025, 6, 1))
+    for i in range(40):
+        run(f"Recent {i}", date(2026, 5, 1) + timedelta(days=i))
     db.session.commit()
 
     seen = []
@@ -135,9 +139,43 @@ def test_dashboard_timeline_shows_the_last_year_and_at_most_33_rows(app, client)
         client.get("/")
     labels = [r["label"] for r in seen[0]["rows"]]
     timeline = [r["label"] for r in client.get("/api/v1/timeline").get_json()["rows"]]
+    current = [r["label"] for r in seen[0]["rows"] if r["end"] > "2026-09-07"]
     assert "Last Season" in timeline
     assert "Last Season" not in labels
-    assert labels == [t for t in timeline if t != "Last Season"][-33:]
+    # The finished runs kept are the latest ones: a tail of the Recent runs, not a sample.
+    recent = [t for t in timeline if t.startswith("Recent")]
+    kept = [t for t in labels if t.startswith("Recent")]
+    assert kept and kept == recent[-len(kept) :]
+    # Whatever is still in flower always shows, and counts toward the 33.
+    assert all(c in labels for c in current) and len(labels) == 33
+
+
+def test_dashboard_never_drops_a_plant_still_in_a_space(app, client):
+    """Green Crack c1 c1, on the clone shelf since Oct 13, was the 22nd open stay among 54
+    shelf rows, and the 33-row cap cut the oldest: its card showed, its bar did not."""
+    from canopy.services import lifecycle
+    from canopy.services import scheduling as sched
+
+    shelf = db.session.query(Space).filter_by(name="Clone Shelf").one()
+    tent = db.session.query(Space).filter_by(name="Veg Tent").one()
+    strain = db.session.query(Strain).first()
+    keeper = Plant(label="Oldest Cut", strain=strain, status=PlantStatus.clone, space=shelf)
+    db.session.add(keeper)
+    db.session.flush()
+    lifecycle.born(keeper, on=date(2026, 1, 5), space=shelf)
+    for i in range(40):
+        p = Plant(label=f"Passed Through {i}", strain=strain, status=PlantStatus.clone, space=shelf)
+        db.session.add(p)
+        db.session.flush()
+        lifecycle.born(p, on=date(2026, 6, 1) + timedelta(days=i), space=shelf)
+        lifecycle.record(
+            p, PlantStatus.vegetative, on=date(2026, 7, 20) + timedelta(days=i), space=tent
+        )
+    db.session.commit()
+
+    rows = sched.recent_rows(sched.space_rows(db.session.query(Plant).all(), shelf))
+    assert "Oldest Cut" in [r["label"] for r in rows]
+    assert len(rows) == 33
 
 
 def test_dashboard_hides_secondary_sections_on_a_phone(client):

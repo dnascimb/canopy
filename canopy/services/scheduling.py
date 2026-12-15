@@ -226,16 +226,18 @@ def pre_flower_start(unit: Group) -> date | None:
     return first
 
 
-def timeline_rows(
-    groups: Iterable[Group], *, ref: date | None = None, include_unflipped: bool = False
-) -> list[dict]:
+def timeline_rows(groups: Iterable[Group], *, ref: date | None = None) -> list[dict]:
+    """One bar per unit that has flipped. A unit still in veg or on the clone shelf is on
+    the Veg and Clone tabs and in the projections, not here: Full cycle used to bring in
+    unflipped groups, but only groups, so Pineapple Thai ×6 and Chillmatic ×9 showed
+    while every lone plant in the same tent did not.
+    """
     ref = ref or today()
     rows = []
     for g in sorted(groups, key=lambda g: (g.flower_start or date.max, g.number)):
-        pre = pre_flower_start(g)
-        if g.flower_start is None and not (include_unflipped and pre):
+        if g.flower_start is None:
             continue
-        flipped = g.flower_start is not None
+        pre = pre_flower_start(g)
         rows.append(
             {
                 "id": g.id,
@@ -244,19 +246,19 @@ def timeline_rows(
                 "href": getattr(g, "href", None) or f"/groups/{g.id}",
                 "number": g.number,
                 "label": g.label,
-                "start": g.flower_start.isoformat() if flipped else None,
-                "end": g.flower_end.isoformat() if flipped else None,
+                "start": g.flower_start.isoformat(),
+                "end": g.flower_end.isoformat(),
                 # Where the bar for "alive but not yet flowering" begins. None when we have
                 # no date at all for the unit before its flip.
                 "pre_start": pre.isoformat() if pre else None,
-                "days": g.flower_days if flipped else None,
+                "days": g.flower_days,
                 "color": g.color,
                 "status": g.status.value,
                 "space": g.space.name if g.space else None,
                 "strains": g.run_labels(),
                 "plant_count": len(g.run_plants),
-                "progress": round(g.progress(ref), 3) if flipped else 0,
-                "day_of_flower": g.day_of_flower(ref) if flipped else None,
+                "progress": round(g.progress(ref), 3),
+                "day_of_flower": g.day_of_flower(ref),
             }
         )
     return rows
@@ -474,15 +476,26 @@ def veg_projection(
 
 
 def recent_rows(rows: list[dict], *, ref: date | None = None, limit: int = 33) -> list[dict]:
-    """The last year of rows, and at most the `limit` latest of those. Rows come oldest
-    first, as timeline_rows() and space_rows() return them.
+    """Every current row, plus the latest finished ones from the last year, up to `limit`
+    rows in all. Rows come oldest first, as timeline_rows() and space_rows() return them,
+    and keep that order.
 
-    Rows with no end have not flipped and only show in the Full cycle view; they are kept
-    and do not count toward the limit, so turning Full cycle on never drops a bar.
+    Current means still going: a run not yet ended, or a stay still open. Those always
+    show, however many there are and however early they started. The cap used to keep the
+    33 latest by start, which dropped Green Crack c1 c1, on the clone shelf since Oct 13,
+    from the Clone Shelf chart while its card still showed it.
     """
-    since = ((ref or today()) - timedelta(days=365)).isoformat()
-    dated = [r for r in rows if r["end"] and r["end"] >= since][-limit:]
-    return dated + [r for r in rows if not r["end"]]
+    ref = ref or today()
+    since = (ref - timedelta(days=365)).isoformat()
+
+    def current(r: dict) -> bool:
+        return bool(r.get("open")) or r["end"] > ref.isoformat()
+
+    dated = [r for r in rows if r["end"] and r["end"] >= since]
+    finished = [r for r in dated if not current(r)]
+    room = max(limit - (len(dated) - len(finished)), 0)
+    keep = {id(r) for r in finished[len(finished) - room :]} if room else set()
+    return [r for r in dated if current(r) or id(r) in keep]
 
 
 def history_rows(plants: Iterable[Plant], *, ref: date | None = None) -> list[dict]:
