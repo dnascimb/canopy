@@ -51,7 +51,7 @@ rendered client-side by `static/js/timeline.js` from JSON that the templates inl
   watering reminders. The dashboard has no alerts or reminders. Do not add any of it back
   in any form. One exception, asked for on 2026-12-15: the dashboard's **Project veg tent**
   view (`scheduling.veg_projection`), a what-if of everything in veg flipping after 5
-  weeks. It is drawn on request, dashed, ignores room space and is never stored. Don't
+  weeks, and its **+ clones** variant (shelf plants to veg 3 weeks after the cut). It is drawn on request, dashed, ignores room space and is never stored. Don't
   grow it into slots, suggested dates or capacity checks.
 * **The plant owns the schedule; a group is a container.** `Plant.flower_start` is read
   off `plant_events` — the last time it entered `flowering` — and `flower_end` is that

@@ -44,6 +44,11 @@ Screenshots use the demo season (`flask --app wsgi seed-demo`) with today pinned
    vegetative (not the day it was cut); one already past 5 weeks flips today. Plants of
    one group that would flip together share a bar. Projected bars are dashed; their tip
    gives the veg date, flip and harvest. Room space is ignored, and nothing is saved.
+   **+ clones** does the same with the Clone Shelf added: each cutting moves to veg 3
+   weeks after it was cut (today, if already past that), then gets 5 weeks of veg. Its
+   bar is marked ✂, and with Full cycle on its lead-up shows in stage colours: blue on
+   the shelf, green in veg. 3 weeks is the middle of your own record (20 days, over 44
+   clones). Press a projection again to turn it off.
 3. **In flower now.** A card per active group, sorted by harvest date, with day-of-flower,
    a progress bar and the harvest date. The cards follow the tab: on Veg Tent or Clone
    Shelf they become **In Veg Tent now** / **In Clone Shelf now**, one card per bar still

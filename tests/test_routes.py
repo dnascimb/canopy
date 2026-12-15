@@ -938,8 +938,8 @@ def test_dashboard_has_veg_and_clone_tabs_beside_the_flowering_timeline(client):
     for s in db.session.query(Space).all():
         if s.stage.value in ("clone", "vegetative"):
             assert s.name in tabs
-    # One chart per tab, plus the Flowering tab's "Project veg tent" what-if.
-    assert html.count("data-timeline") == tabs.count("data-tab=") + 1
+    # One chart per tab, plus the Flowering tab's two what-ifs (veg tent, + clones).
+    assert html.count("data-timeline") == tabs.count("data-tab=") + 2
 
 
 def test_dashboard_cards_follow_the_tab(client):

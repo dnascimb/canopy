@@ -10,7 +10,8 @@
  *        not flipped yet. Space rows (the dashboard's Veg and Clone tabs) also carry
  *        `post_end`: the plants' lives after they left, drawn behind the bar.
  * Rows with `projected` (the dashboard's "Project veg tent") are a what-if: dashed, and
- * their tip says when the plants went into veg.
+ * their tip says when the plants went into veg. Under Full cycle their lead-up is drawn in
+ * stage colours: clone shelf (rows with `cut_on`) then veg. Clone rows carry a ✂.
  * Rows with `segments` (the History page) are drawn as one section per stage instead:
  * clone, vegetative, flowering, coloured as on the plant page's life strip.
  * `day_px` sets a minimum width per day, for a chart long enough to scroll sideways; it
@@ -126,6 +127,7 @@ const Timeline = (() => {
       const label = el('div', 'tl-label');
       const a = el('a', null, r.label);
       a.href = r.href || `/groups/${r.id}`;
+      if (r.cut_on) a.classList.add('from-clone');
       a.title = r.label;
       label.appendChild(a);
       row.appendChild(label);
@@ -150,8 +152,27 @@ const Timeline = (() => {
         node.addEventListener('mouseleave', () => { tip.style.display = 'none'; });
       };
 
+      // A projection's lead-up, by stage: shelf (if it is a clone), then veg.
+      if (showPre && r.projected) {
+        const stages = [];
+        if (r.cut_on) stages.push(['clone', parse(r.cut_on), parse(r.veg_since), 'on the clone shelf']);
+        stages.push(['vegetative', parse(r.veg_since), parse(r.start), 'in veg']);
+        stages.forEach(([cls, ps, pe, what]) => {
+          if (pe <= ps) return;
+          const seg = el('div', `tl-bar tl-seg pre projected ${cls}`);
+          seg.style.left = pct(ps) + '%';
+          seg.style.width = Math.max(pct(pe) - pct(ps), 0.25) + '%';
+          const days = Math.round((pe - ps) / DAY);
+          seg.addEventListener('mouseenter', (ev) => open(ev,
+            `<strong>${escape(r.label)}</strong>` +
+            `projected · ${what} ${fmt(ps)} → ${fmt(pe)} (${days} days)<br>` +
+            `<span class="tip-strains">${escape(r.plants.join(', '))}</span>`));
+          wire(seg);
+          track.appendChild(seg);
+        });
+      }
       // Pre-flower: alive but not yet flowering. Drawn first so it sits behind.
-      if (showPre && r.pre_start) {
+      else if (showPre && r.pre_start) {
         const ps = parse(r.pre_start);
         const pe = r.start ? parse(r.start) : today;   // still going if it has not flipped
         const pre = el('div', 'tl-bar pre');
@@ -231,8 +252,12 @@ const Timeline = (() => {
         bar.appendChild(el('span', 'days', `${r.days}d`));
         bar.addEventListener('mouseenter', (ev) => {
           if (r.projected) {
+            const vs = parse(r.veg_since);
+            const lead = r.cut_on
+              ? `cut ${fmt(parse(r.cut_on))} · to veg ${fmt(vs)}${vs > today ? ' (assumed)' : ''}`
+              : `in veg since ${fmt(vs)}`;
             open(ev, `<strong>${escape(r.label)}</strong>` +
-              `projected · in veg since ${fmt(parse(r.veg_since))}<br>` +
+              `projected · ${lead}<br>` +
               `flip ${fmt(s)} → ${fmt(e)} (${r.days} days)<br>` +
               `<span class="tip-strains">${escape(r.plants.join(', '))}</span>`);
             return;

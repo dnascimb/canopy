@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **Project veg tent + clones.** A second button beside Project veg tent adds the Clone
+  Shelf: each cutting moves to veg 3 weeks after its cut (today if past that), then 5
+  weeks of veg, then flower. Clone rows carry a ✂; under Full cycle their lead-up is
+  drawn blue (shelf) then green (veg). 3 weeks is the middle of the 44 clones on file.
 - **Project veg tent.** A button on the dashboard's Flowering tab adds dashed bars for
   every plant in the Veg Tent, flipped 5 weeks after it went vegetative (today if it is
   already past that) and run for its flower days. A bird's-eye view of the flower room if

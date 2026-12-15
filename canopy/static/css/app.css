@@ -258,6 +258,8 @@ input:focus, select:focus, textarea:focus { border-color: var(--accent); outline
 .tl-bar .days { margin-left: auto; opacity: .7; font-weight: 400; font-size: 0.72rem; }
 .tl-bar .elapsed { position: absolute; inset: 0 auto 0 0; background: rgba(0,0,0,.22); pointer-events: none; }
 .tl-bar.future { opacity: .75; }
+.tl-label a.from-clone::before { content: "✂ "; color: var(--blue); }
+.tl-bar.pre.projected { opacity: .45; }
 .tl-bar.projected { opacity: .55; background-image: repeating-linear-gradient(135deg, transparent 0 6px, rgba(0,0,0,.28) 6px 9px); outline: 1px dashed currentColor; outline-offset: -1px; }
 .tl-bar.done { filter: saturate(.55); opacity: .7; }
 .tl-bar:hover { filter: brightness(1.12); z-index: 5; }

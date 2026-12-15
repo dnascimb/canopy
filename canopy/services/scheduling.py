@@ -379,60 +379,83 @@ def plants_here(plants: Iterable[Plant], space: Space) -> dict[str, list[Plant]]
 
 
 VEG_WEEKS = 5
+# How long a cutting sits on the clone shelf before veg: Dan's own middle, 20 days over the
+# 44 clones on file that moved to veg by 2026-12-15, rounded to three weeks.
+SHELF_WEEKS = 3
 
 
 def veg_since(plant: Plant) -> date | None:
     """The day *plant* last became vegetative: a seed's first day, a clone's move out of
     the clone stage. A move between veg spaces is not a new start."""
+    return _became(plant, PlantStatus.vegetative)
+
+
+def clone_since(plant: Plant) -> date | None:
+    """The day *plant* last became a clone: the day it was cut, for a cutting."""
+    return _became(plant, PlantStatus.clone)
+
+
+def _became(plant: Plant, status: PlantStatus) -> date | None:
     log = sorted(plant.events, key=lambda e: (e.on, e.id or 0))
-    starts = [
-        e.on
-        for e in log
-        if e.to_status == PlantStatus.vegetative and e.from_status != PlantStatus.vegetative
-    ]
+    starts = [e.on for e in log if e.to_status == status and e.from_status != status]
     return starts[-1] if starts else plant.started_on
 
 
 def veg_projection(
-    plants: Iterable[Plant], *, ref: date | None = None, veg_weeks: int = VEG_WEEKS
+    plants: Iterable[Plant],
+    *,
+    ref: date | None = None,
+    veg_weeks: int = VEG_WEEKS,
+    clones: bool = False,
+    shelf_weeks: int = SHELF_WEEKS,
 ) -> list[dict]:
     """What the flower room would look like if everything now in a veg space flipped
     after *veg_weeks* in veg, and nothing new went in. A plant already past that flips
     today. Room space is ignored on purpose: this is a bird's-eye view, not a plan.
 
+    With *clones*, everything on a clone shelf comes too: *shelf_weeks* after it was cut
+    it moves to veg (today, if already past that), then *veg_weeks* in veg, then flower.
+
     Plants of one group that would flip together on the same run length share a bar.
-    Rows have the timeline_rows() shape plus `projected` and `veg_since`.
+    Rows have the timeline_rows() shape plus `projected`, `veg_since` and, for clones,
+    `cut_on`. `pre_start` is where the projected life before the flip begins: the veg
+    date, or the cut date for a clone.
     """
     ref = ref or today()
     runs: dict[tuple, list[Plant]] = {}
     for p in plants:
-        if (
-            p.status != PlantStatus.vegetative
-            or p.space is None
-            or p.space.stage != SpaceStage.vegetative
-        ):
+        stage = p.space.stage if p.space else None
+        if p.status == PlantStatus.vegetative and stage == SpaceStage.vegetative:
+            cut, veg = None, veg_since(p) or ref
+        elif clones and p.status == PlantStatus.clone and stage == SpaceStage.clone:
+            cut = clone_since(p) or ref
+            veg = max(cut + timedelta(weeks=shelf_weeks), ref)
+        else:
             continue
-        since = veg_since(p) or ref
-        flip = max(since + timedelta(weeks=veg_weeks), ref)
-        key = (p.group_id or f"p{p.id}", flip, p.flower_days)
-        runs.setdefault(key, []).append(p)
+        flip = max(veg + timedelta(weeks=veg_weeks), ref)
+        key = (p.group_id or f"p{p.id}", flip, p.flower_days, cut is not None)
+        runs.setdefault(key, []).append((p, cut, veg))
 
     rows = []
-    for (_, flip, days), ps in sorted(runs.items(), key=lambda kv: (kv[0][1], str(kv[0][0]))):
-        ps.sort(key=lambda p: p.label)
+    for (_, flip, days, _), members in sorted(
+        runs.items(), key=lambda kv: (kv[0][1], str(kv[0][0]))
+    ):
+        members.sort(key=lambda m: m[0].label)
+        ps = [m[0] for m in members]
         first = ps[0]
         unit = first.group if first.group_id else LonePlant(first)
-        since = min(veg_since(p) or ref for p in ps)
-        label = first.label if len(ps) == 1 else f"{unit.label} ×{len(ps)}"
+        veg = min(m[2] for m in members)
+        cuts = [m[1] for m in members if m[1]]
+        cut = min(cuts) if cuts else None
         rows.append(
             {
                 "id": first.id,
                 "href": f"/plants/{first.id}" if len(ps) == 1 else unit.href,
                 "number": unit.number,
-                "label": label,
+                "label": first.label if len(ps) == 1 else f"{unit.label} ×{len(ps)}",
                 "start": flip.isoformat(),
                 "end": (flip + timedelta(days=days)).isoformat(),
-                "pre_start": since.isoformat(),
+                "pre_start": (cut or veg).isoformat(),
                 "days": days,
                 "color": unit.color,
                 "status": "projected",
@@ -442,7 +465,8 @@ def veg_projection(
                 "progress": 0,
                 "day_of_flower": None,
                 "projected": True,
-                "veg_since": since.isoformat(),
+                "veg_since": veg.isoformat(),
+                "cut_on": cut.isoformat() if cut else None,
                 "plants": [p.label for p in ps],
             }
         )

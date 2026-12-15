@@ -486,3 +486,63 @@ def test_dashboard_offers_the_projection(client):
     html = client.get("/").get_data(as_text=True)
     assert "Project veg tent" in html and "data-projected" in html
     assert '"projected": true' in html and "Dash veg" in html
+
+
+def _cutting(label, *, cut_on, group=None, days=None):
+    from canopy.models import PlantStatus
+    from canopy.services import lifecycle
+
+    shelf = db.session.query(Space).filter_by(name="Clone Shelf").one()
+    p = Plant(
+        label=label,
+        strain=db.session.query(Strain).first(),
+        status=PlantStatus.clone,
+        space=shelf,
+        group=group,
+        flower_days_override=days,
+    )
+    db.session.add(p)
+    db.session.flush()
+    lifecycle.born(p, on=cut_on, space=shelf)
+    db.session.commit()
+    return p
+
+
+def test_clones_are_projected_only_when_asked(app):
+    _cutting("Shelf cut", cut_on=date(2026, 9, 1))
+    plants = db.session.query(Plant).all()
+    assert not any("Shelf cut" in r["plants"] for r in sched.veg_projection(plants, ref=REF))
+    row = next(
+        r for r in sched.veg_projection(plants, ref=REF, clones=True) if "Shelf cut" in r["plants"]
+    )
+    assert row["cut_on"] == "2026-09-01" and row["pre_start"] == "2026-09-01"
+
+
+def test_a_clone_goes_to_veg_three_weeks_after_the_cut_then_five_weeks_to_flip(app):
+    _cutting("Young cut", cut_on=date(2026, 9, 1), days=60)
+    row = next(
+        r
+        for r in sched.veg_projection(db.session.query(Plant).all(), ref=REF, clones=True)
+        if "Young cut" in r["plants"]
+    )
+    assert row["veg_since"] == "2026-09-22"  # Sep 1 + 3 weeks
+    assert row["start"] == "2026-10-27"  # + 5 weeks of veg
+    assert row["end"] == "2026-12-26"
+
+
+def test_a_clone_past_three_weeks_goes_to_veg_today(app):
+    _cutting("Old cut", cut_on=date(2026, 7, 1))
+    row = next(
+        r
+        for r in sched.veg_projection(db.session.query(Plant).all(), ref=REF, clones=True)
+        if "Old cut" in r["plants"]
+    )
+    assert row["veg_since"] == REF.isoformat()
+    assert row["start"] == (REF + timedelta(weeks=5)).isoformat()
+
+
+def test_dashboard_offers_the_clone_projection(client):
+    _cutting("Dash cut", cut_on=date(2026, 9, 1))
+    html = client.get("/").get_data(as_text=True)
+    assert "+ clones" in html and 'data-projected="all"' in html
+    assert '"cut_on": "2026-09-01"' in html
