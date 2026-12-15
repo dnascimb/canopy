@@ -33,12 +33,18 @@ def index():
     # Every run in flower, not just the ones in a group: a plant standing on its own
     # is still a thing with a flip date and a harvest, and the cards are the only part
     # of this page anyone reads.
+    # "Project veg tent": the flower room if everything in veg flipped after five weeks
+    # and nothing new went in. Units not yet flipped are dropped; their plants are the
+    # projected bars.
+    projected = [r for r in rows if r["start"]] + sched.veg_projection(plants, ref=ref)
     active = [u for u in units if u.is_flowering_on(ref)]
     active.sort(key=lambda u: u.flower_end)
 
     return render_template(
         "dashboard.html",
         rows=rows,
+        projected=projected,
+        veg_weeks=sched.VEG_WEEKS,
         stay_tabs=stay_tabs,
         active=active,
         upcoming=sched.upcoming(units, days=30, ref=ref),

@@ -49,7 +49,10 @@ rendered client-side by `static/js/timeline.js` from JSON that the templates inl
   with the conflict alerts (`conflicts()`, `/api/v1/conflicts`, the Alerts panels),
   future-dated flips, the capacity red label, the `planned` status and the ramp-down
   watering reminders. The dashboard has no alerts or reminders. Do not add any of it back
-  in any form.
+  in any form. One exception, asked for on 2026-12-15: the dashboard's **Project veg tent**
+  view (`scheduling.veg_projection`), a what-if of everything in veg flipping after 5
+  weeks. It is drawn on request, dashed, ignores room space and is never stored. Don't
+  grow it into slots, suggested dates or capacity checks.
 * **The plant owns the schedule; a group is a container.** `Plant.flower_start` is read
   off `plant_events` — the last time it entered `flowering` — and `flower_end` is that
   plus `flower_days` (`flower_days_override`, else the strain's) — unless the plant has

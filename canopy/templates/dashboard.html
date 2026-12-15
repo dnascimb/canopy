@@ -27,9 +27,15 @@
         <button class="tl-view on" type="button" role="tab" aria-selected="true" data-tab="flower">Flowering</button>
         {% for s, _, _ in stay_tabs %}<button class="tl-view" type="button" role="tab" aria-selected="false" data-tab="space-{{ s.id }}">{{ s.name }}</button>{% endfor %}
       </span>
-      <button class="tl-view" type="button" aria-pressed="false" data-full style="margin-left:auto">Full cycle</button>
+      <button class="tl-view" type="button" aria-pressed="false" data-project style="margin-left:auto" title="Everything in the veg tent flipped after {{ veg_weeks }} weeks of veg, nothing new added. A what-if; nothing is saved.">Project veg tent</button>
+      <button class="tl-view" type="button" aria-pressed="false" data-full>Full cycle</button>
     </div>
-    <div data-tab-panel="flower">{{ timeline(rows, ref, toggle=False) }}</div>
+    <div data-tab-panel="flower">
+      <div data-real>{{ timeline(rows, ref, toggle=False) }}</div>
+      <div data-projected hidden>
+        {{ timeline(projected, ref, window='flowering window · dashed: projected, ' ~ veg_weeks ~ ' weeks after entering veg', toggle=False) }}
+      </div>
+    </div>
     {% for s, stay_rows, _ in stay_tabs %}
     <div data-tab-panel="space-{{ s.id }}" hidden>{{ timeline(stay_rows, ref, window='time in ' ~ s.name ~ ', to today while still there', toggle=False) }}</div>
     {% endfor %}
@@ -119,6 +125,17 @@ document.querySelectorAll('[data-tabs]').forEach((bar) => {
       f.setAttribute('aria-pressed', on ? 'true' : 'false');
       f.classList.toggle('on', on);
       Timeline.setFull(on);
+      return;
+    }
+    const pr = ev.target.closest('[data-project]');
+    if (pr) {
+      // A what-if on the flower room: show it on the Flowering tab.
+      const on = pr.getAttribute('aria-pressed') !== 'true';
+      pr.setAttribute('aria-pressed', on ? 'true' : 'false');
+      pr.classList.toggle('on', on);
+      document.querySelector('[data-real]').hidden = on;
+      document.querySelector('[data-projected]').hidden = !on;
+      if (on) bar.querySelector('[data-tab="flower"]').click();
       return;
     }
     const b = ev.target.closest('[data-tab]');

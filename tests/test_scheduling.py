@@ -408,3 +408,81 @@ def test_a_lone_plant_harvested_early_shows_the_days_it_ran(app):
 def test_a_lone_plant_still_flowering_shows_its_plan(app):
     p = _run("Mid run", flip=date(2026, 9, 1), days=63)
     assert sched.LonePlant(p).flower_days == 63
+
+
+def _vegging(label, *, cut_on, veg_on, group=None, days=None):
+    """A cutting that rooted on the clone shelf and went into veg in the tent."""
+    from canopy.models import PlantStatus
+    from canopy.services import lifecycle
+
+    shelf = db.session.query(Space).filter_by(name="Clone Shelf").one()
+    tent = db.session.query(Space).filter_by(name="Veg Tent").one()
+    p = Plant(
+        label=label,
+        strain=db.session.query(Strain).first(),
+        status=PlantStatus.clone,
+        space=shelf,
+        group=group,
+        flower_days_override=days,
+    )
+    db.session.add(p)
+    db.session.flush()
+    lifecycle.born(p, on=cut_on, space=shelf)
+    lifecycle.record(p, PlantStatus.vegetative, on=veg_on, space=tent)
+    db.session.commit()
+    return p
+
+
+def _projected(label):
+    rows = sched.veg_projection(db.session.query(Plant).all(), ref=REF)
+    return next(r for r in rows if label in r["plants"])
+
+
+def test_projection_flips_five_weeks_after_entering_veg(app):
+    """Counted from the day it went vegetative, not the day it was cut."""
+    p = _vegging("Fresh veg", cut_on=date(2026, 8, 1), veg_on=date(2026, 8, 20), days=60)
+    row = _projected("Fresh veg")
+    assert sched.veg_since(p) == date(2026, 8, 20)
+    assert row["start"] == "2026-09-24" and row["end"] == "2026-11-23"
+    assert row["projected"] and row["pre_start"] == "2026-08-20"
+
+
+def test_projection_flips_a_plant_past_five_weeks_today(app):
+    _vegging("Old veg", cut_on=date(2026, 5, 1), veg_on=date(2026, 6, 1))
+    assert _projected("Old veg")["start"] == REF.isoformat()
+
+
+def test_a_move_between_veg_spaces_is_not_a_new_veg_start(app):
+    from canopy.models import PlantStatus
+    from canopy.services import lifecycle
+
+    p = _vegging("Moved", cut_on=date(2026, 8, 1), veg_on=date(2026, 8, 10))
+    shelf = db.session.query(Space).filter_by(name="Clone Shelf").one()
+    tent = db.session.query(Space).filter_by(name="Veg Tent").one()
+    lifecycle.record(p, PlantStatus.vegetative, on=date(2026, 8, 20), space=shelf)
+    lifecycle.record(p, PlantStatus.vegetative, on=date(2026, 8, 25), space=tent)
+    db.session.commit()
+    assert sched.veg_since(p) == date(2026, 8, 10)
+
+
+def test_projection_takes_only_the_veg_tent_and_shares_a_bar_per_group(app):
+    g = Group(number=960, name="Pack", color="#123456")
+    db.session.add(g)
+    for i in range(3):
+        _vegging(f"Pack {i}", cut_on=date(2026, 8, 1), veg_on=date(2026, 8, 15), group=g)
+    rows = sched.veg_projection(db.session.query(Plant).all(), ref=REF)
+    pack = [r for r in rows if r["label"].startswith("Pack")]
+    assert len(pack) == 1 and pack[0]["label"] == "Pack ×3" and pack[0]["plant_count"] == 3
+    assert pack[0]["href"] == f"/groups/{g.id}"
+    # Nothing flowering or on the clone shelf is projected.
+    projected = {name for r in rows for name in r["plants"]}
+    for p in db.session.query(Plant):
+        if p.label in projected:
+            assert p.status.value == "vegetative" and p.space.name == "Veg Tent"
+
+
+def test_dashboard_offers_the_projection(client):
+    _vegging("Dash veg", cut_on=date(2026, 8, 1), veg_on=date(2026, 8, 20))
+    html = client.get("/").get_data(as_text=True)
+    assert "Project veg tent" in html and "data-projected" in html
+    assert '"projected": true' in html and "Dash veg" in html

@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- **Project veg tent.** A button on the dashboard's Flowering tab adds dashed bars for
+  every plant in the Veg Tent, flipped 5 weeks after it went vegetative (today if it is
+  already past that) and run for its flower days. A bird's-eye view of the flower room if
+  nothing new went into veg: room space is ignored and nothing is stored.
+  (`scheduling.veg_projection`, `veg_since`.)
 - **How to grow it, on every strain page.** Each strain carries a grow profile, one of
   seven variations on the easy-soil recipe (baseline, baseline with Epsom on standby,
   picky Chem/OG cut, heavy feeder, long flower, very long flower, autoflower), and its own

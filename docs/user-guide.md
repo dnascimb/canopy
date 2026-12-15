@@ -38,6 +38,12 @@ Screenshots use the demo season (`flask --app wsgi seed-demo`) with today pinned
    tabs, stays on across tabs: on Flowering it adds the stretch before the flip and
    groups not flipped yet; on a space tab it adds the plants' lives before they came in
    and after they left, drawn faint. Scrolls sideways on narrow screens.
+   **Project veg tent**, beside it, is a what-if for the flower room: if nothing new went
+   into veg and everything in the Veg Tent flipped after 5 weeks of veg, this is what the
+   Flowering chart would look like. Each plant counts its 5 weeks from the day it went
+   vegetative (not the day it was cut); one already past 5 weeks flips today. Plants of
+   one group that would flip together share a bar. Projected bars are dashed; their tip
+   gives the veg date, flip and harvest. Room space is ignored, and nothing is saved.
 3. **In flower now.** A card per active group, sorted by harvest date, with day-of-flower,
    a progress bar and the harvest date. The cards follow the tab: on Veg Tent or Clone
    Shelf they become **In Veg Tent now** / **In Clone Shelf now**, one card per bar still

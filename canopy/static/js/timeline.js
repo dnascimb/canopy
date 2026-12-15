@@ -9,6 +9,8 @@
  *   on   adds the pre-flower span in front of each bar, and brings in units that have
  *        not flipped yet. Space rows (the dashboard's Veg and Clone tabs) also carry
  *        `post_end`: the plants' lives after they left, drawn behind the bar.
+ * Rows with `projected` (the dashboard's "Project veg tent") are a what-if: dashed, and
+ * their tip says when the plants went into veg.
  * Rows with `segments` (the History page) are drawn as one section per stage instead:
  * clone, vegetative, flowering, coloured as on the plant page's life strip.
  * `day_px` sets a minimum width per day, for a chart long enough to scroll sideways; it
@@ -216,6 +218,7 @@ const Timeline = (() => {
         bar.style.width = Math.max(pct(e) - pct(s), 0.6) + '%';
         bar.style.background = r.color;
         if (today < s) bar.classList.add('future');
+        if (r.projected) bar.classList.add('projected');
         // `open`: a space stay still going, drawn to today. Not finished, so not dimmed.
         if (today >= e && !r.open) bar.classList.add('done');
 
@@ -227,6 +230,13 @@ const Timeline = (() => {
         bar.appendChild(el('span', 'txt', label_of(r)));
         bar.appendChild(el('span', 'days', `${r.days}d`));
         bar.addEventListener('mouseenter', (ev) => {
+          if (r.projected) {
+            open(ev, `<strong>${escape(r.label)}</strong>` +
+              `projected · in veg since ${fmt(parse(r.veg_since))}<br>` +
+              `flip ${fmt(s)} → ${fmt(e)} (${r.days} days)<br>` +
+              `<span class="tip-strains">${escape(r.plants.join(', '))}</span>`);
+            return;
+          }
           const dof = r.day_of_flower ? ` · day ${r.day_of_flower}` : '';
           open(ev, `<strong>${escape(r.label)}</strong>` +
             `${fmt(s)} → ${r.open ? 'still there' : fmt(e)} (${r.days} days)${dof}<br>` +

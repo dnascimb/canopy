@@ -5,7 +5,9 @@ without a request context. The blueprints and API are thin wrappers around it.
 
 Canopy records what the grower did, when they did it. It does not propose flip dates or
 find slots, and it does not raise alerts about what the grower should fix: there are no
-openings, suggestions or conflict checks here by design.
+openings, suggestions or conflict checks here by design. The one exception is
+`veg_projection()`, a what-if the grower asked for: it is drawn on demand, never stored,
+and never told to anyone as a date to act on.
 
 Key concepts
 ------------
@@ -26,6 +28,7 @@ from ..models import (
     Plant,
     PlantStatus,
     Space,
+    SpaceStage,
     _spun_color,
 )
 
@@ -373,6 +376,77 @@ def plants_here(plants: Iterable[Plant], space: Space) -> dict[str, list[Plant]]
         unit = p.group if p.group_id else LonePlant(p)
         out.setdefault(unit.href, []).append(p)
     return out
+
+
+VEG_WEEKS = 5
+
+
+def veg_since(plant: Plant) -> date | None:
+    """The day *plant* last became vegetative: a seed's first day, a clone's move out of
+    the clone stage. A move between veg spaces is not a new start."""
+    log = sorted(plant.events, key=lambda e: (e.on, e.id or 0))
+    starts = [
+        e.on
+        for e in log
+        if e.to_status == PlantStatus.vegetative and e.from_status != PlantStatus.vegetative
+    ]
+    return starts[-1] if starts else plant.started_on
+
+
+def veg_projection(
+    plants: Iterable[Plant], *, ref: date | None = None, veg_weeks: int = VEG_WEEKS
+) -> list[dict]:
+    """What the flower room would look like if everything now in a veg space flipped
+    after *veg_weeks* in veg, and nothing new went in. A plant already past that flips
+    today. Room space is ignored on purpose: this is a bird's-eye view, not a plan.
+
+    Plants of one group that would flip together on the same run length share a bar.
+    Rows have the timeline_rows() shape plus `projected` and `veg_since`.
+    """
+    ref = ref or today()
+    runs: dict[tuple, list[Plant]] = {}
+    for p in plants:
+        if (
+            p.status != PlantStatus.vegetative
+            or p.space is None
+            or p.space.stage != SpaceStage.vegetative
+        ):
+            continue
+        since = veg_since(p) or ref
+        flip = max(since + timedelta(weeks=veg_weeks), ref)
+        key = (p.group_id or f"p{p.id}", flip, p.flower_days)
+        runs.setdefault(key, []).append(p)
+
+    rows = []
+    for (_, flip, days), ps in sorted(runs.items(), key=lambda kv: (kv[0][1], str(kv[0][0]))):
+        ps.sort(key=lambda p: p.label)
+        first = ps[0]
+        unit = first.group if first.group_id else LonePlant(first)
+        since = min(veg_since(p) or ref for p in ps)
+        label = first.label if len(ps) == 1 else f"{unit.label} ×{len(ps)}"
+        rows.append(
+            {
+                "id": first.id,
+                "href": f"/plants/{first.id}" if len(ps) == 1 else unit.href,
+                "number": unit.number,
+                "label": label,
+                "start": flip.isoformat(),
+                "end": (flip + timedelta(days=days)).isoformat(),
+                "pre_start": since.isoformat(),
+                "days": days,
+                "color": unit.color,
+                "status": "projected",
+                "space": None,
+                "strains": sorted({p.strain.name for p in ps}),
+                "plant_count": len(ps),
+                "progress": 0,
+                "day_of_flower": None,
+                "projected": True,
+                "veg_since": since.isoformat(),
+                "plants": [p.label for p in ps],
+            }
+        )
+    return rows
 
 
 def recent_rows(rows: list[dict], *, ref: date | None = None, limit: int = 33) -> list[dict]:
