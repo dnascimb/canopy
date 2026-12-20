@@ -15,7 +15,7 @@ Screenshots use the demo season (`flask --app wsgi seed-demo`) with today pinned
 | **Plant** | One physical plant. Always of one strain, usually in one group. |
 | **Group** | A batch of plants flipped to flower together. Has a number (Grp 1, Grp 2…) or a name (Goji 3x). |
 | **Flip** | The day a group goes to 12/12. Stored as *flower start*, recorded on the day it happens — a date after today is rejected. |
-| **Flower days** | Days from flip to harvest. The harvest (end) date is always `flip + flower days`. |
+| **Flower days** | Days from flip to harvest. The harvest (end) date is always `flip + flower days`. Each plant uses its strain's, unless you set its own on the plant's edit page (a slow pheno, say). |
 | **Space** | A shelf, tent or room with a **stage** (clone, vegetative, flowering), any extra stages it doubles up for, and the number of plants it holds. |
 | **Location** | Where a plant is right now. Set it explicitly, or Canopy infers it: clones on the clone-stage space, veg plants in the veg-stage space, flowering plants in their group's space. |
 | **Container** | Per plant: 16oz, 32oz, 1gal, 2gal or 3gal. Recorded as a fact — Canopy does not compute floor area from it. |

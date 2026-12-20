@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **A plant's own flower days, on its edit page.** Blank follows the strain; a number
+  sets that plant's run alone, so a slow pheno (Nepali WHP × Dragon 2 at 105 days) no
+  longer means changing the strain or the group.
 - **Charts never drop a plant that is still there.** The dashboard charts kept the 33
   latest rows by start date, so the oldest current ones fell off first: Green Crack c1 c1,
   on the clone shelf since Oct 13, had a card under the Clone Shelf tab but no bar. Now

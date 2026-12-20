@@ -118,6 +118,10 @@ class PlantForm(FlaskForm):
         validators=[Optional()],
     )
     started_on = DateField("Started on", validators=[Optional()])
+    # Blank follows the strain's flower days.
+    flower_days_override = IntegerField(
+        "Flower days", validators=[Optional(), NumberRange(min=1, max=365)]
+    )
     ended_on = DateField("Ended on", validators=[Optional()])
     end_reason = StringField("End reason", validators=[Optional(), Length(max=255)])
     notes = TextAreaField("Notes", validators=[Optional()])

@@ -15,6 +15,9 @@
     {{ field(form.parent_id, help='If this is a cutting, the plant it came off.') }}
     {{ field(form.space_id, help='Leave automatic to place it by stage (clone shelf, veg tent, or its group\'s flower space).') }}
     {{ field(form.started_on) }}
+    {{ field(form.flower_days_override,
+             help='Days from flip to harvest for this plant. Leave blank to use the strain\'s'
+                  ~ (' (' ~ plant.strain.flower_days ~ ')' if plant else '') ~ '.') }}
     {% if plant %}
       {{ field(form.ended_on) }}
       {{ field(form.end_reason, help='Why it was killed or when it was harvested.') }}

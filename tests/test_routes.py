@@ -536,6 +536,20 @@ def test_plant_edit_and_delete(client):
     assert db.session.get(Plant, p.id) is None
 
 
+def test_plant_edit_sets_and_clears_its_own_flower_days(client):
+    p = db.session.query(Plant).filter_by(label="Mango Queen").one()
+    page = client.get(f"/plants/{p.id}/edit").get_data(as_text=True)
+    assert f"use the strain&#39;s ({p.strain.flower_days})" in page
+    payload = {"label": p.label, "strain": p.strain.name, "group_id": 0, "status": "flowering"}
+    client.post(f"/plants/{p.id}/edit", data={**payload, "flower_days_override": 105})
+    db.session.refresh(p)
+    assert p.flower_days == 105
+    assert 'value="105"' in client.get(f"/plants/{p.id}/edit").get_data(as_text=True)
+    client.post(f"/plants/{p.id}/edit", data={**payload, "flower_days_override": ""})
+    db.session.refresh(p)
+    assert p.flower_days_override is None and p.flower_days == p.strain.flower_days
+
+
 def test_plant_filters_and_prefill(client):
     g = db.session.query(Group).filter_by(number=8).one()
     html = client.get(f"/plants/?group={g.id}&status=flowering").data.decode()

@@ -247,9 +247,10 @@ gitignored and lives only on his machine.
 
 * `collection-index.md` (his collection list) and `Cannabis/` are **gitignored personal
   files** — imported into the database, never committed.
-* Bulk-imported strains keep pack counts in `notes` with `seeds_on_hand=0`. **Don't backfill
-  seed counts** — he does not use seed totals. A Bodhi pack is 11 regular seeds; a Doc D
-  pack is 11 regular seeds.
+* Bulk-imported strains keep pack counts in `notes`. Don't backfill seed counts unless he
+  asks. On 2026-12-17 he asked for Equilibrium: every regular pack is 20 seeds, so ungrown
+  Equilibrium regular strains were set to 20 per pack. A Bodhi pack is 11 regular seeds; a
+  Doc D pack is 11 regular seeds.
 * `expression` is sativa / haze / indica / hybrid. **Anything with "Haze" in the name is
   `haze`.**
 * **Breeder strings must match what is on file** so the breeder filter groups them:

@@ -151,6 +151,7 @@ def create():
             parent_id=form.parent_id.data or None,
             started_on=form.started_on.data,
             container=Container(form.container.data) if form.container.data else None,
+            flower_days_override=form.flower_days_override.data or None,
             notes=form.notes.data or None,
         )
         db.session.add(p)
@@ -228,6 +229,7 @@ def edit(plant_id: int):
         p.space_id = form.space_id.data or None
         p.started_on = form.started_on.data
         p.container = Container(form.container.data) if form.container.data else None
+        p.flower_days_override = form.flower_days_override.data or None
         p.ended_on = form.ended_on.data
         p.end_reason = form.end_reason.data or None
         p.notes = form.notes.data or None
